@@ -187,6 +187,29 @@
       </div>
     </header>
 
+    <!-- Day Summary Banner -->
+    <section id="day-summary-banner" class="mt-3.5 sm:mt-5 bg-elka-card dark:bg-elka-darkCard rounded-2xl border border-elka-gold/40 dark:border-elka-darkGold/40 bg-gradient-to-r from-elka-goldSoft/65 via-elka-card to-elka-pineSoft/40 dark:from-elka-darkGoldSoft/60 dark:via-elka-darkCard dark:to-elka-darkPineSoft/35 px-4 py-3.5 sm:px-5 sm:py-4 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-semibold text-elka-gold dark:text-elka-darkGold">
+            <span>Итог дня</span>
+            <span class="opacity-50">•</span>
+            <span id="day-summary-date" class="tabular-nums">20 декабря 2026</span>
+          </div>
+          <p id="day-summary-headline" class="mt-0.5 text-base sm:text-lg font-bold tracking-tight text-elka-ink dark:text-elka-darkInk leading-snug">
+            Сегодня общая сумма: <span id="day-summary-total" class="text-elka-pine dark:text-elka-darkPine tabular-nums">3 875 ₽</span>
+          </p>
+          <p id="day-summary-meta" class="text-xs text-elka-muted dark:text-elka-darkMuted mt-0.5 tabular-nums">
+            2 выезда • 4,5 ч • проезд 225 ₽
+          </p>
+        </div>
+        <button id="btn-open-log-from-day" type="button"
+          class="self-start sm:self-center shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-xl border border-elka-border dark:border-elka-darkBorder bg-elka-card/90 dark:bg-elka-darkCard/90 hover:bg-elka-subtle dark:hover:bg-elka-darkSubtle text-xs font-semibold text-elka-ink dark:text-elka-darkInk transition-colors touch-manipulation whitespace-nowrap">
+          Подробнее в журнале →
+        </button>
+      </div>
+    </section>
+
     <!-- View 1: Calculator -->
     <main id="view-calc" class="mt-4 sm:mt-6 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
       <!-- Left Column: Inputs -->
@@ -311,6 +334,12 @@
                 <option value="100">До 100 ₽</option>
               </select>
             </div>
+            <div class="sm:col-span-2 pt-2 border-t border-elka-border dark:border-elka-darkBorder">
+              <label for="sync-url-input" class="block text-xs text-elka-muted dark:text-elka-darkMuted mb-1">Ссылка на общий журнал (Google Apps Script)</label>
+              <input id="sync-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+                class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-elka-border dark:border-elka-darkBorder bg-elka-subtle dark:bg-elka-darkSubtle text-sm focus:outline-none focus:border-elka-pine dark:focus:border-elka-darkPine" />
+              <p class="text-[11px] text-elka-muted dark:text-elka-darkMuted mt-1">Если вставить ссылку здесь — записи будут общими на всех устройствах.</p>
+            </div>
             <div class="sm:col-span-2 pt-1">
               <button id="reset-rates" type="button" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-elka-border dark:border-elka-darkBorder text-xs font-medium text-elka-muted dark:text-elka-darkMuted hover:text-elka-ink dark:hover:text-elka-darkInk hover:bg-elka-subtle dark:hover:bg-elka-darkSubtle transition-colors touch-manipulation">
                 Вернуть 700 ₽/ч и 75 ₽
@@ -407,9 +436,12 @@
         <div class="px-4 sm:px-5 py-4 border-b border-elka-border dark:border-elka-darkBorder flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-sm font-semibold">История выездов по проекту</h2>
-            <p class="text-xs text-elka-muted dark:text-elka-darkMuted">Заполнено по прошлым выездам — можно дополнять и выгружать</p>
+            <p id="sync-status" class="text-xs text-elka-muted dark:text-elka-darkMuted">Локально на этом устройстве</p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-sync-refresh" type="button" class="hidden min-h-[38px] px-3 py-1.5 rounded-xl border border-elka-pine/40 dark:border-elka-darkPine/50 bg-elka-pineSoft/60 dark:bg-elka-darkPineSoft text-elka-pine dark:text-elka-darkPine text-xs font-semibold hover:bg-elka-pineSoft transition-colors touch-manipulation">
+              Обновить
+            </button>
             <button id="btn-export-csv" type="button" class="min-h-[38px] px-3 py-1.5 rounded-xl border border-elka-border dark:border-elka-darkBorder text-xs font-medium hover:bg-elka-subtle dark:hover:bg-elka-darkSubtle transition-colors touch-manipulation">
               Скачать CSV
             </button>
@@ -551,11 +583,15 @@
 
   <script>
     (function () {
+      // Вставь сюда URL развёрнутого Google Apps Script, чтобы журнал был общим для всех без настроек
+      const DEFAULT_SYNC_URL = '';
+
       const STORAGE_KEYS = {
         theme: 'courier_calc_theme_v1',
         rates: 'courier_calc_rates_v1',
         log: 'courier_calc_log_v1',
         trips: 'courier_calc_trips_v1',
+        syncUrl: 'courier_calc_sync_url_v1',
       };
 
       const DEFAULT_RATES = {
@@ -566,6 +602,30 @@
       };
 
       const SEED_LOG = [
+        {
+          id: 'seed-2026-12-20-2',
+          date: '20.12',
+          note: 'Чистые пруды → Сокольники: Ozon + стадион (17:35–18:35)',
+          hours: 1.0,
+          rides: 1,
+          fare: 75,
+          transportSeparate: true,
+          extra: 0,
+          total: 1275,
+          netTotal: 1200,
+        },
+        {
+          id: 'seed-2026-12-20-1',
+          date: '20.12',
+          note: 'Охотный ряд → Сокольники → Атриум (13:00–16:20)',
+          hours: 3.5,
+          rides: 2,
+          fare: 75,
+          transportSeparate: true,
+          extra: 0,
+          total: 2600,
+          netTotal: 2450,
+        },
         {
           id: 'seed-1',
           date: '19.12',
@@ -628,7 +688,10 @@
       function saveJSON(key, val) {
         try {
           localStorage.setItem(key, JSON.stringify(val));
-        } catch (e) { /* ignore */ }
+          return true;
+        } catch (e) {
+          return false;
+        }
       }
 
       const state = {
@@ -644,6 +707,7 @@
         note: '',
         rates: Object.assign({}, DEFAULT_RATES, loadJSON(STORAGE_KEYS.rates, {})),
         log: loadJSON(STORAGE_KEYS.log, null),
+        syncUrl: DEFAULT_SYNC_URL || loadJSON(STORAGE_KEYS.syncUrl, ''),
       };
 
       if (!Array.isArray(state.log)) {
@@ -883,6 +947,52 @@
         document.getElementById('stat-count').textContent = state.log.length;
         document.getElementById('stat-gross').textContent = fmtRub(totalGross);
         document.getElementById('stat-net').textContent = fmtRub(totalNet);
+
+        renderDaySummary();
+      }
+
+      function pluralTrips(n) {
+        const mod10 = n % 10;
+        const mod100 = n % 100;
+        if (mod10 === 1 && mod100 !== 11) return 'выезд';
+        if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'выезда';
+        return 'выездов';
+      }
+
+      function renderDaySummary() {
+        const dateEl = document.getElementById('day-summary-date');
+        const headlineEl = document.getElementById('day-summary-headline');
+        const metaEl = document.getElementById('day-summary-meta');
+        if (!dateEl || !headlineEl || !metaEl) return;
+
+        const now = new Date();
+        const dd = String(now.getDate()).padStart(2, '0');
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const todayKey = `${dd}.${mm}`;
+        const formattedDate = now.toLocaleDateString('ru-RU', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+        }).replace(/\s*г\.?$/, '');
+
+        dateEl.textContent = formattedDate;
+
+        const todayEntries = state.log.filter((row) => String(row.date || '').trim() === todayKey);
+        const todayTotal = todayEntries.reduce((sum, r) => sum + (Number(r.total) || 0), 0);
+        const todayHours = todayEntries.reduce((sum, r) => sum + (Number(r.hours) || 0), 0);
+        const todayFareSum = todayEntries.reduce((sum, r) => {
+          const fare = (r.rides || 0) * (r.fare ?? 75);
+          return sum + fare + (r.extra || 0);
+        }, 0);
+
+        if (todayEntries.length > 0) {
+          headlineEl.innerHTML = `Сегодня общая сумма: <span id="day-summary-total" class="text-elka-pine dark:text-elka-darkPine tabular-nums">${fmtRub(todayTotal)}</span>`;
+          const farePart = todayFareSum > 0 ? ` • проезд ${fmtRub(todayFareSum)}` : '';
+          metaEl.textContent = `${todayEntries.length} ${pluralTrips(todayEntries.length)} • ${fmtHours(todayHours)}${farePart}`;
+        } else {
+          headlineEl.innerHTML = `Сегодня пока без выездов: <span id="day-summary-total" class="text-elka-muted dark:text-elka-darkMuted tabular-nums">0 ₽</span>`;
+          metaEl.textContent = 'Сохраните расчёт в журнал, чтобы он появился здесь';
+        }
       }
 
       function escapeHtml(str) {
@@ -914,7 +1024,45 @@
         cb();
       }
 
-      function saveCurrentToLog() {
+      function updateSyncUI(statusText) {
+        const el = document.getElementById('sync-status');
+        const btn = document.getElementById('btn-sync-refresh');
+        const url = (state.syncUrl || '').trim();
+        if (btn) btn.classList.toggle('hidden', !url);
+        if (!el) return;
+        if (statusText) {
+          el.textContent = statusText;
+        } else if (url) {
+          el.textContent = 'Общий журнал (Google Таблица)';
+        } else {
+          el.textContent = 'Локально на этом устройстве';
+        }
+      }
+
+      async function pullSharedLog(silent) {
+        const url = (state.syncUrl || '').trim();
+        if (!url) return;
+        if (!silent) updateSyncUI('Загрузка из Google Таблицы…');
+        try {
+          const sep = url.includes('?') ? '&' : '?';
+          const res = await fetch(`${url}${sep}t=${Date.now()}`, { method: 'GET' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (Array.isArray(data.entries)) {
+            state.log = data.entries;
+            saveJSON(STORAGE_KEYS.log, state.log);
+            renderLog();
+            updateSyncUI('Общий журнал синхронизирован');
+          } else {
+            throw new Error('Bad format');
+          }
+        } catch (err) {
+          updateSyncUI('Нет связи с таблицей — показаны локальные записи');
+          if (!silent) showToast('Не удалось обновить из таблицы');
+        }
+      }
+
+      async function saveCurrentToLog() {
         const calc = compute();
         const now = new Date();
         const dd = String(now.getDate()).padStart(2, '0');
@@ -926,15 +1074,36 @@
           hours: calc.hours,
           rides: calc.tripsCount,
           fare: state.rates.fare,
-          transportSeparate: state.transportSeparate,
-          extra: calc.extra,
+          transportSeparate: true,
+          extra: 0,
           total: calc.total,
           netTotal: calc.netTotal,
         };
         state.log.unshift(entry);
-        saveJSON(STORAGE_KEYS.log, state.log);
+        const savedLocally = saveJSON(STORAGE_KEYS.log, state.log);
         renderLog();
-        showToast('Сохранено в журнал');
+
+        const url = (state.syncUrl || '').trim();
+        if (url) {
+          updateSyncUI('Сохраняю в общий журнал…');
+          try {
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'add', entry }),
+            });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            updateSyncUI('Общий журнал синхронизирован');
+            showToast('Сохранено в общий журнал');
+          } catch (err) {
+            updateSyncUI('Не удалось отправить в таблицу');
+            showToast('Ошибка отправки в таблицу');
+          }
+        } else if (savedLocally) {
+          showToast('Сохранено в журнал');
+        } else {
+          showToast('Браузер не дал сохранить локально');
+        }
       }
 
       // Dynamic season badge
@@ -986,11 +1155,15 @@
           tabs[k].btn.classList.toggle('hover:text-white', !isActive);
         });
         mobileStickyBar.classList.toggle('hidden', activeKey !== 'calc');
-        if (activeKey === 'log') renderLog();
+        if (activeKey === 'log') {
+          renderLog();
+          pullSharedLog(true);
+        }
       }
       tabs.calc.btn.addEventListener('click', () => switchTab('calc'));
       tabs.log.btn.addEventListener('click', () => switchTab('log'));
       tabs.guide.btn.addEventListener('click', () => switchTab('guide'));
+      document.getElementById('btn-open-log-from-day').addEventListener('click', () => switchTab('log'));
 
       // Time mode switcher
       const modeHours = document.getElementById('mode-hours');
@@ -1385,13 +1558,26 @@
       });
 
       // Delete log entry (both desktop table & mobile cards)
-      function handleDeleteClick(e) {
+      async function handleDeleteClick(e) {
         const btn = e.target.closest('button[data-del]');
         if (!btn) return;
         const id = btn.dataset.del;
         state.log = state.log.filter((item) => item.id !== id);
         saveJSON(STORAGE_KEYS.log, state.log);
         renderLog();
+        const url = (state.syncUrl || '').trim();
+        if (url) {
+          try {
+            await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'delete', id }),
+            });
+            updateSyncUI('Общий журнал синхронизирован');
+          } catch (err) {
+            updateSyncUI('Не удалось удалить в таблице');
+          }
+        }
       }
       document.getElementById('log-tbody').addEventListener('click', handleDeleteClick);
       document.getElementById('log-mobile-cards').addEventListener('click', handleDeleteClick);
@@ -1503,7 +1689,19 @@
       syncTripsToNote();
       syncRateInputs();
       setTimeMode(state.timeMode);
+      const syncUrlInput = document.getElementById('sync-url-input');
+      syncUrlInput.value = state.syncUrl || '';
+      syncUrlInput.addEventListener('change', (e) => {
+        state.syncUrl = e.target.value.trim();
+        saveJSON(STORAGE_KEYS.syncUrl, state.syncUrl);
+        updateSyncUI();
+        if (state.syncUrl) pullSharedLog(false);
+      });
+      document.getElementById('btn-sync-refresh').addEventListener('click', () => pullSharedLog(false));
+
       renderLog();
+      updateSyncUI();
+      if (state.syncUrl) pullSharedLog(true);
     })();
   </script>
 </body>
