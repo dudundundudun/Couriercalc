@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Калькулятор выездов курьера</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            studio: {
+              bg: '#FAF7F2',
+              card: '#FFFFFF',
+              subtle: '#F3EDE3',
+              border: '#E5DDD0',
+              ink: '#1F1B18',
+              muted: '#6E645A',
+              accent: '#C26430',
+              accentHover: '#A85224',
+              accentSoft: '#F9ECE3',
+              darkBg: '#171513',
+              darkCard: '#221E1B',
+              darkSubtle: '#2B2622',
+              darkBorder: '#38312B',
+              darkInk: '#F3EFEA',
+              darkMuted: '#A89F96',
+              darkAccent: '#E0824A',
+              darkAccentSoft: '#35251B',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    input[type="range"] {
+      accent-color: #C26430;
+    }
+    .dark input[type="range"] {
+      accent-color: #E0824A;
+    }
+    /* Hide number input spinners cleanly */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    .tab-active {
+      background-color: #1F1B18;
+      color: #FAF7F2;
+    }
+    .dark .tab-active {
+      background-color: #F3EFEA;
+      color: #171513;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-anim {
+      animation: fadeUp 0.2s ease-out;
+    }
+  </style>
+</head>
+<body class="bg-studio-bg text-studio-ink dark:bg-studio-darkBg dark:text-studio-darkInk min-h-screen transition-colors duration-200">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-studio-border dark:border-studio-darkBorder">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-studio-accentSoft dark:bg-studio-darkAccentSoft text-studio-accent dark:text-studio-darkAccent flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m-6 4h6m-6 4h4M5 4h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight leading-tight">Калькулятор курьера</h1>
+            <p class="text-xs sm:text-sm text-studio-muted dark:text-studio-darkMuted">Расчёт выезда, транспорта и текста для оплаты</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Tabs -->
+        <nav class="inline-flex p-1 rounded-xl bg-studio-subtle dark:bg-studio-darkSubtle border border-studio-border dark:border-studio-darkBorder" aria-label="Разделы">
+          <button id="tab-calc" type="button" class="tab-active px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap">
+            Расчёт
+          </button>
+          <button id="tab-log" type="button" class="px-3.5 py-1.5 rounded-lg text-sm font-medium text-studio-muted dark:text-studio-darkMuted hover:text-studio-ink dark:hover:text-studio-darkInk transition-colors whitespace-nowrap inline-flex items-center gap-1.5">
+            Журнал
+            <span id="log-count-badge" class="px-1.5 py-0.5 text-[11px] rounded-md bg-studio-border/70 dark:bg-studio-darkBorder text-studio-ink dark:text-studio-darkInk font-semibold">4</span>
+          </button>
+        </nav>
+
+        <!-- Theme toggle -->
+        <button id="theme-toggle" type="button" aria-label="Переключить тему" title="Переключить тему"
+          class="w-10 h-10 rounded-xl border border-studio-border dark:border-studio-darkBorder bg-studio-card dark:bg-studio-darkCard flex items-center justify-center text-studio-muted dark:text-studio-darkMuted hover:text-studio-ink dark:hover:text-studio-darkInk transition-colors">
+          <svg id="icon-moon" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+          </svg>
+          <svg id="icon-sun" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 hidden" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4" />
+            <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- View: Calculator -->
+    <main id="view-calc" class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left Column: Inputs -->
+      <section class="lg:col-span-7 space-y-5">
+        <!-- Quick presets -->
+        <div class="bg-studio-card dark:bg-studio-darkCard rounded-2xl border border-studio-border dark:border-studio-darkBorder p-5">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-sm font-semibold">Быстрый выбор сценария</h2>
+            <span class="text-xs text-studio-muted dark:text-studio-darkMuted">подставит часы и проезд</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-preset="short" class="preset-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border border-studio-border dark:border-studio-darkBorder bg-studio-subtle dark:bg-studio-darkSubtle hover:border-studio-accent dark:hover:border-studio-darkAccent transition-colors">
+              Короткая (1,5 ч)
+            </button>
+            <button type="button" data-preset="standard" class="preset-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border border-studio-border dark:border-studio-darkBorder bg-studio-subtle dark:bg-studio-darkSubtle hover:border-studio-accent dark:hover:border-studio-darkAccent transition-colors">
+              Стандарт (2,5 ч)
+            </button>
+            <button type="button" data-preset="halfday" class="preset-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border border-studio-border dark:border-studio-darkBorder bg-studio-subtle dark:bg-studio-darkSubtle hover:border-studio-accent dark:hover:border-studio-darkAccent transition-colors">
+              Полдня (4 ч)
+            </button>
+            <button type="button" data-preset="polina" class="preset-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border border-studio-border dark:border-studio-darkBorder bg-studio-subtle dark:bg-studio-darkSubtle hover:border-studio-accent dark:hover:border-studio-darkAccent transition-colors">
+              Вечер 17–22 (5 ч)
+            </button>
+            <button type="button" data-preset="fullday" class="preset-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border border-studio-border dark:border-studio-darkBorder bg-studio-subtle dark:bg-studio-darkSubtle hover:border-studio-accent dark:hover:border-studio-darkAccent transition-colors">
+              Полный день (7 ч)
+            </button>
+          </div>
+        </div>
+
+        <!-- Time block -->
+        <div class="bg-studio-card dark:bg-studio-darkCard rounded-2xl border border-studio-border dark:border-studio-darkBorder p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold">Время работы</h2>
+            <div class="inline-flex p-0.5 rounded-lg bg-studio-subtle dark:bg-studio-darkSubtle border border-studio-border dark:border-studio-darkBorder text-xs">
+              <button id="mode-hours" type="button" class="px-2.5 py-1 rounded-md font-medium bg-studio-card dark:bg-studio-darkCard shadow-sm text-studio-ink dark:text-studio-darkInk">
+                Часы
+              </button>
+              <button id="mode-range" type="button" class="px-2.5 py-1 rounded-md font-medium text-studio-muted dark:text-studio-darkMuted">
+                С — до
+              </button>
+            </div>
+          </div>
+
+          <!-- Hours input mode -->
+          <div id="hours-panel" class="space-y-3">
+            <div class="flex items-center justify-between">
+              <label for="hours-slider" class="text-xs sm:text-sm text-studio-muted dark:text-studio-darkMuted">Продолжительность выезда</label>
+              <div class="flex items-center gap-1.5">
+                <button id="hours-dec" type="button" aria-label="Уменьшить время" class="w-8 h-8 rounded-lg border border-studio-border dark:border-studio-darkBorder bg-studio-subtle dark:bg-studio-darkSubtle hover:border-studio-accent font-semibold">−</button>
+                <span id="hours-display" class="min-w-[4.5rem] text-center text-base font-bold tabular-nums">5,0 ч</span>
+                <button id="hours-inc" type="button" aria-label="Увеличить время" class="w-8 h-8 rounded-lg border border-studio-border dark:border-studio-darkBorder bg-studio-subtle dark:bg-studio-darkSubtle hover:border-studio-accent font-semibold">+</button>
+              </div>
+            </div>
+            <input id="hours-slider" type="range" min="0.5" max="12" step="0.5" value="5" class="w-full cursor-pointer" />
+            <div class="flex justify-between text-[11px] text-studio-muted dark:text-studio-darkMuted tabular-nums">
+              <span>0,5 ч</span>
+              <span>3 ч</span>
+              <span>6 ч</span>
+              <span>9 ч</span>
+              <span>12 ч</span>
+            </div>
+          </div>
+
+          <!-- Range input mode -->
+          <div id="range-panel" class="hidden grid grid-cols-2 gap-3">
+            <div>
+              <label for="time-start" class="block text-xs text-studio-muted dark:text-studio-darkMuted mb-1">Начало</label>
+              <input id="time-start" type="time" value="17:00"
+                class="w-full px-3 py-2 rounded-xl border border-studio-border dark:border-studio-darkBorder bg-studio-subtle dark:bg-studio-darkSubtle text-sm font-medium focus:outline-none focus:border-studio-accent dark:focus:border-studio-darkAccent" />
+            </div>
+            <div>
+              <label for="time-end" class="block text-xs text-studio-muted dark:text-studio-darkMuted mb-1">Окончание</label>
+              <input id="time-end" type="time" value="22:00"
+                class="w-full px-3 py-2 rounded-xl border border-studio-border dark:border-studio-darkBorder bg-studio-subtle dark:bg-studio-darkSubtle text-sm font-medium focus:outline-none focus:border-studio-accent dark:focus:border-studio-darkAccent" />
+            </div>
+            <div class="col-span-2 flex items-center justify-between text-xs text-studio-muted dark:text-studio-darkMuted pt-1">
+              <span>Автоматический подсчёт (с округлением до 30 мин)</span>
+              <span id="range-result" class="font-semibold text-studio-ink dark:text-studio-darkInk tabular-nums">5,0 ч</span>
+            </div>
+          </div>
+
+          <!-- Optional modifiers -->
+          <div class="pt-3 border-t border-studio-border dark:border-studio-darkBorder flex flex-wrap gap-3">
+            <label class="inline-flex items-center gap-2 text-xs sm:text-sm cursor-pointer select-none">
+              <input id="mod-evening" type="checkbox" class="w-4 h-4 rounded accent-[#C26430] dark:accent-[#E0824A]" />
+              <span>Вечер / срочность / выходной <span id="mod-evening-label" class="text-studio-muted dark:text-studio-darkMuted">(+15%)</span></span>
+            </label>
+            <label class="inline-flex items-center gap-2 text-xs sm:text-sm cursor-pointer select-none">
+              <input id="mod-taxi" type="checkbox" checked class="w-4 h-4 rounded accent-[#C26430] dark:accent-[#E0824A]" />
+              <span>Такси под габарит отдельно</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Transport & extras -->
+        <div class="bg-studio-card dark:bg-studio-darkCard rounded-2xl border border-studio-border dark:border-studio-darkBorder p-5 space-y-4">
+          <h2 class="text-sm font-semibold">Городской транспорт и расходы</h2>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-medium">Поездки на метро / автобусе</div>
+              <div class="text-xs text-studio-muted dark:text-studio-darkMuted">по <span id="fare-inline">75</span> ₽ за поездку = <span id="rides-cost-inline" class="font-semibold text-studio-ink dark:text-studio-darkInk tabular-nums">300 ₽</span></div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="rides-dec" type="button" aria-label="Меньше поездок" class="w-9 h-9 rounded-xl border border-studio-border dark:border-studio-darkBorder bg-studio-subtle dark:bg-studio-darkSubtle hover:border-studio-accent font-bold text-base">−</button>
+              <span id="rides-display" class="min-w-[2.25rem] text-center text-base font-bold tabular-nums">4</span>
+              <button id="rides-inc" type="button" aria-label="Больше поездок" class="w-9 h-9 rounded-xl border border-studio-border dark:border-studio-darkBorder bg-studio-subtle dark:bg-studio-darkSubtle hover:border-studio-accent font-bold text-base">+</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <button id="transport-separate" type="button" class="px-3 py-2.5 rounded-xl border text-left text-xs sm:text-sm transition-colors">
+              <div class="font-semibold">Проезд отдельно</div>
+              <div class="text-[11px] opacity-80">добавить к сумме оплаты</div>
+            </button>
+            <button id="transport-included" type="button" class="px-3 py-2.5 rounded-xl border text-left text-xs sm:text-sm transition-colors">
+              <div class="font-semibold">Проезд за мой счёт</div>
+              <div class="text-[11px] opacity-80">вычесть из чистой ставки</div>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-studio-border dark:border-studio-darkBorder">
+            <div>
+              <label for="extra-cost" class="block text-xs text-studio-muted dark:text-studio-darkMuted mb-1">Доп. расходы (пакеты, парковка), ₽</label>
+              <input id="extra-cost" type="number" min="0" step="50" value="0"
+                class="w-full px-3 py-2 rounded-xl border border-studio-border dark:border-studio-darkBorder bg-studio-subtle dark:bg-studio-darkSubtle text-sm font-medium tabular-nums focus:outline-none focus:border-studio-accent dark:focus:border-studio-darkAccent" />
+            </div>
+            <div>
+              <label for="trip-note" class="block text-xs text-studio-muted dark:text-studio-darkMuted mb-1">Маршрут / комментарий</label>
+              <input id="trip-note" type="text" placeholder="напр. Полина → стадион → Европейский"
+                class="w-full px-3 py-2 rounded-xl border border-studio-border dark:border-studio-darkBorder bg-studio-subtle dark:bg-studio-darkSubtle text-sm focus:outline-none focus:border-studio-accent dark:focus:border-studio-darkAccent" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Settings Accordion -->
+        <details class="bg-studio-card dark:bg-studio-darkCard rounded-2xl border border-studio-border dark:border-studio-darkBorder group">
+          <summary class="px-5 py-4 flex items-center justify-between cursor-pointer select-none list-none text-sm font-semibold">
+            <span>Настройки тарифов</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-studio-muted dark:text-studio-darkMuted transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </summary>
+          <div class="px-5 pb-5 pt-1 border-t border-studio-border dark:border-studio-darkBorder grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="rate-hourly" class="block text-xs text-studio-muted dark:text-studio-darkMuted mb-1">Ставка в час, ₽</label>
+              <input id="rate-hourly" type="number" min="100" step="50" value="700"
+                class="w-full px-3 py-2 rounded-xl border border-studio-border dark:border-studio-darkBorder bg-studio-subtle dark:bg-studio-darkSubtle text-sm font-medium tabular-nums focus:outline-none focus:border-studio-accent dark:focus:border-studio-darkAccent" />
+            </div>
+            <div>
+              <label for="rate-min" class="block text-xs text-studio-muted dark:text-studio-darkMuted mb-1">Минималка за выезд (до 2 ч), ₽</label>
+              <input id="rate-min" type="number" min="0" step="50" value="1200"
+                class="w-full px-3 py-2 rounded-xl border border-studio-border dark:border-studio-darkBorder bg-studio-subtle dark:bg-studio-darkSubtle text-sm font-medium tabular-nums focus:outline-none focus:border-studio-accent dark:focus:border-studio-darkAccent" />
+            </div>
+            <div>
+              <label for="rate-fare" class="block text-xs text-studio-muted dark:text-studio-darkMuted mb-1">Цена 1 поездки (транспорт), ₽</label>
+              <input id="rate-fare" type="number" min="0" step="1" value="75"
+                class="w-full px-3 py-2 rounded-xl border border-studio-border dark:border-studio-darkBorder bg-studio-subtle dark:bg-studio-darkSubtle text-sm font-medium tabular-nums focus:outline-none focus:border-studio-accent dark:focus:border-studio-darkAccent" />
+            </div>
+            <div>
+              <label for="rate-round" class="block text-xs text-studio-muted dark:text-studio-darkMuted mb-1">Округление итога</label>
+              <select id="rate-round"
+                class="w-full px-3 py-2 rounded-xl border border-studio-border dark:border-studio-darkBorder bg-studio-subtle dark:bg-studio-darkSubtle text-sm font-medium focus:outline-none focus:border-studio-accent dark:focus:border-studio-darkAccent">
+                <option value="1">Без округления</option>
+                <option value="50" selected>До 50 ₽</option>
+                <option value="100">До 100 ₽</option>
+              </select>
+            </div>
+            <div>
+              <label for="rate-bonus" class="block text-xs text-studio-muted dark:text-studio-darkMuted mb-1">Надбавка вечер/срочность, %</label>
+              <input id="rate-bonus" type="number" min="0" max="100" step="5" value="15"
+                class="w-full px-3 py-2 rounded-xl border border-studio-border dark:border-studio-darkBorder bg-studio-subtle dark:bg-studio-darkSubtle text-sm font-medium tabular-nums focus:outline-none focus:border-studio-accent dark:focus:border-studio-darkAccent" />
+            </div>
+            <div class="flex items-end">
+              <button id="reset-rates" type="button" class="w-full px-3 py-2 rounded-xl border border-studio-border dark:border-studio-darkBorder text-xs font-medium text-studio-muted dark:text-studio-darkMuted hover:text-studio-ink dark:hover:text-studio-darkInk hover:bg-studio-subtle dark:hover:bg-studio-darkSubtle transition-colors">
+                Сбросить к 700 ₽/ч и 75 ₽
+              </button>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- Right Column: Live Summary -->
+      <aside class="lg:col-span-5 lg:sticky lg:top-6 space-y-4">
+        <div class="bg-studio-card dark:bg-studio-darkCard rounded-2xl border border-studio-border dark:border-studio-darkBorder p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center justify-between gap-2 text-xs text-studio-muted dark:text-studio-darkMuted uppercase tracking-wider font-semibold">
+            <span>К оплате</span>
+            <span id="summary-badge" class="px-2 py-0.5 rounded-full bg-studio-accentSoft dark:bg-studio-darkAccentSoft text-studio-accent dark:text-studio-darkAccent normal-case tracking-normal">5,0 ч</span>
+          </div>
+
+          <div id="total-price" class="mt-2 text-4xl sm:text-5xl font-bold tracking-tight tabular-nums text-studio-ink dark:text-studio-darkInk">
+            3 800 ₽
+          </div>
+
+          <!-- Net metrics -->
+          <div class="mt-4 grid grid-cols-2 gap-3 p-3 rounded-xl bg-studio-subtle dark:bg-studio-darkSubtle border border-studio-border/60 dark:border-studio-darkBorder">
+            <div>
+              <div class="text-[11px] text-studio-muted dark:text-studio-darkMuted">Чистыми за работу</div>
+              <div id="net-total" class="text-base font-bold tabular-nums mt-0.5">3 500 ₽</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-studio-muted dark:text-studio-darkMuted">Выходит в час</div>
+              <div id="net-hourly" class="text-base font-bold tabular-nums mt-0.5 text-studio-accent dark:text-studio-darkAccent">700 ₽/ч</div>
+            </div>
+          </div>
+
+          <!-- Breakdown -->
+          <dl id="breakdown-list" class="mt-4 pt-4 border-t border-studio-border dark:border-studio-darkBorder space-y-2 text-sm">
+            <!-- populated by JS -->
+          </dl>
+
+          <!-- Generated message -->
+          <div class="mt-5 pt-4 border-t border-studio-border dark:border-studio-darkBorder">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-studio-muted dark:text-studio-darkMuted">Сообщение для отправки</span>
+              <span id="copy-hint" class="text-[11px] text-studio-accent dark:text-studio-darkAccent font-medium hidden">Скопировано</span>
+            </div>
+            <div id="message-preview" class="p-3 rounded-xl bg-studio-subtle dark:bg-studio-darkSubtle border border-studio-border dark:border-studio-darkBorder text-xs sm:text-sm leading-relaxed whitespace-pre-wrap select-all"></div>
+          </div>
+
+          <!-- Actions -->
+          <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button id="btn-copy" type="button"
+              class="px-4 py-2.5 rounded-xl bg-studio-accent hover:bg-studio-accentHover dark:bg-studio-darkAccent dark:hover:opacity-90 text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+              </svg>
+              Скопировать текст
+            </button>
+            <button id="btn-save-log" type="button"
+              class="px-4 py-2.5 rounded-xl border border-studio-border dark:border-studio-darkBorder bg-studio-card dark:bg-studio-darkCard hover:bg-studio-subtle dark:hover:bg-studio-darkSubtle font-semibold text-sm transition-colors flex items-center justify-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              В журнал
+            </button>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-center text-studio-muted dark:text-studio-darkMuted px-2">
+          Все настройки и журнал сохраняются локально в браузере.
+        </p>
+      </aside>
+    </main>
+
+    <!-- View: Log -->
+    <section id="view-log" class="hidden mt-6 space-y-5">
+      <!-- Stats cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-studio-card dark:bg-studio-darkCard rounded-2xl border border-studio-border dark:border-studio-darkBorder p-4">
+          <div class="text-xs text-studio-muted dark:text-studio-darkMuted">Всего выездов</div>
+          <div id="stat-count" class="text-2xl font-bold mt-1 tabular-nums">0</div>
+        </div>
+        <div class="bg-studio-card dark:bg-studio-darkCard rounded-2xl border border-studio-border dark:border-studio-darkBorder p-4">
+          <div class="text-xs text-studio-muted dark:text-studio-darkMuted">Получено всего</div>
+          <div id="stat-gross" class="text-2xl font-bold mt-1 tabular-nums">0 ₽</div>
+        </div>
+        <div class="bg-studio-card dark:bg-studio-darkCard rounded-2xl border border-studio-border dark:border-studio-darkBorder p-4">
+          <div class="text-xs text-studio-muted dark:text-studio-darkMuted">Чистыми (минус проезд)</div>
+          <div id="stat-net" class="text-2xl font-bold mt-1 tabular-nums text-studio-accent dark:text-studio-darkAccent">0 ₽</div>
+        </div>
+        <div class="bg-studio-card dark:bg-studio-darkCard rounded-2xl border border-studio-border dark:border-studio-darkBorder p-4">
+          <div class="text-xs text-studio-muted dark:text-studio-darkMuted">Средняя ставка</div>
+          <div id="stat-avg-hour" class="text-2xl font-bold mt-1 tabular-nums">—</div>
+        </div>
+      </div>
+
+      <!-- Log Table -->
+      <div class="bg-studio-card dark:bg-studio-darkCard rounded-2xl border border-studio-border dark:border-studio-darkBorder overflow-hidden">
+        <div class="px-5 py-4 border-b border-studio-border dark:border-studio-darkBorder flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-semibold">История выездов</h2>
+            <p class="text-xs text-studio-muted dark:text-studio-darkMuted">Предзаполнено по твоей переписке с Кариной — можно редактировать или удалять</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-export-csv" type="button" class="px-3 py-1.5 rounded-lg border border-studio-border dark:border-studio-darkBorder text-xs font-medium hover:bg-studio-subtle dark:hover:bg-studio-darkSubtle transition-colors">
+              Скачать CSV
+            </button>
+            <button id="btn-restore-demo" type="button" class="px-3 py-1.5 rounded-lg border border-studio-border dark:border-studio-darkBorder text-xs font-medium text-studio-muted dark:text-studio-darkMuted hover:text-studio-ink dark:hover:text-studio-darkInk hover:bg-studio-subtle dark:hover:bg-studio-darkSubtle transition-colors">
+              Вернуть примеры
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-studio-subtle dark:bg-studio-darkSubtle text-xs text-studio-muted dark:text-studio-darkMuted">
+              <tr>
+                <th class="px-5 py-3 font-semibold whitespace-nowrap">Дата</th>
+                <th class="px-5 py-3 font-semibold">Маршрут / задача</th>
+                <th class="px-4 py-3 font-semibold whitespace-nowrap text-right">Часы</th>
+                <th class="px-4 py-3 font-semibold whitespace-nowrap text-right">Проезд</th>
+                <th class="px-4 py-3 font-semibold whitespace-nowrap text-right">Итого</th>
+                <th class="px-4 py-3 font-semibold whitespace-nowrap text-right">Чистыми/ч</th>
+                <th class="px-4 py-3 font-semibold text-right"></th>
+              </tr>
+            </thead>
+            <tbody id="log-tbody" class="divide-y divide-studio-border dark:divide-studio-darkBorder">
+              <!-- populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-xl bg-studio-ink text-studio-bg dark:bg-studio-darkInk dark:text-studio-darkBg text-sm font-medium shadow-lg hidden toast-anim z-50"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEYS = {
+        theme: 'courier_calc_theme_v1',
+        rates: 'courier_calc_rates_v1',
+        log: 'courier_calc_log_v1',
+      };
+
+      const DEFAULT_RATES = {
+        hourly: 700,
+        minCallout: 1200,
+        fare: 75,
+        roundTo: 50,
+        bonusPct: 15,
+      };
+
+      // Real records grounded in the user's conversation with Karina
+      const SEED_LOG = [
+        {
+          id: 'seed-1',
+          date: '19.12',
+          note: 'День с Полиной, стадион, «Европейский» (17:00–22:00)',
+          hours: 5.0,
+          rides: 4,
+          fare: 75,
+          transportSeparate: false,
+          extra: 0,
+          total: 3500,
+          netTotal: 3200,
+        },
+        {
+          id: 'seed-2',
+          date: '04.11',
+          note: 'Доставка в театр Вахтангова',
+          hours: 1.5,
+          rides: 2,
+          fare: 75,
+          transportSeparate: false,
+          extra: 0,
+          total: 1200,
+          netTotal: 1050,
+        },
+        {
+          id: 'seed-3',
+          date: '03.11',
+          note: 'ПринтПик (Кунцевская) → Чистые пруды (такси от Карины)',
+          hours: 2.0,
+          rides: 2,
+          fare: 75,
+          transportSeparate: false,
+          extra: 0,
+          total: 1500,
+          netTotal: 1350,
+        },
+        {
+          id: 'seed-4',
+          date: '29.10',
+          note: 'Поездки (включая ПринтПик), транспорт ~500 ₽',
+          hours: 3.0,
+          rides: 0,
+          fare: 75,
+          transportSeparate: true,
+          extra: 500,
+          total: 2500,
+          netTotal: 2000,
+        },
+      ];
+
+      const PRESETS = {
+        short: { hours: 1.5, rides: 2, evening: false, note: 'Короткая доставка' },
+        standard: { hours: 2.5, rides: 3, evening: false, note: 'Стандартное поручение (2 точки)' },
+        halfday: { hours: 4.0, rides: 4, evening: false, note: 'Выезд на полдня' },
+        polina: { hours: 5.0, rides: 4, evening: false, note: 'Вечер 17:00–22:00 (несколько точек)' },
+        fullday: { hours: 7.0, rides: 6, evening: false, note: 'Полный день разъездов' },
+      };
+
+      // Safe localStorage wrappers
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function saveJSON(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) { /* ignore */ }
+      }
+
+      // State
+      const state = {
+        timeMode: 'hours', // 'hours' | 'range'
+        hours: 5.0,
+        startTime: '17:00',
+        endTime: '22:00',
+        evening: false,
+        taxiNote: true,
+        rides: 4,
+        transportSeparate: true,
+        extra: 0,
+        note: '',
+        rates: Object.assign({}, DEFAULT_RATES, loadJSON(STORAGE_KEYS.rates, {})),
+        log: loadJSON(STORAGE_KEYS.log, null),
+      };
+
+      if (!Array.isArray(state.log)) {
+        state.log = SEED_LOG.map((item) => Object.assign({}, item));
+      }
+
+      // Formatting helpers
+      const fmtRub = (n) => Math.round(n).toLocaleString('ru-RU') + ' ₽';
+      const fmtHours = (h) => h.toFixed(1).replace('.', ',') + ' ч';
+
+      function roundToStep(val, step) {
+        const s = Math.max(1, Number(step) || 1);
+        return Math.round(val / s) * s;
+      }
+
+      function showToast(text) {
+        const toast = document.getElementById('toast');
+        toast.textContent = text;
+        toast.classList.remove('hidden');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => toast.classList.add('hidden'), 2200);
+      }
+
+      function calcRangeHours(startStr, endStr) {
+        if (!startStr || !endStr) return state.hours;
+        const [sh, sm] = startStr.split(':').map(Number);
+        const [eh, em] = endStr.split(':').map(Number);
+        if (Number.isNaN(sh) || Number.isNaN(eh)) return state.hours;
+        let diff = (eh * 60 + em) - (sh * 60 + sm);
+        if (diff <= 0) diff += 24 * 60; // across midnight
+        const rounded = Math.max(0.5, Math.round(diff / 30) * 0.5);
+        return Math.min(24, rounded);
+      }
+
+      function compute() {
+        const h = state.timeMode === 'range'
+          ? calcRangeHours(state.startTime, state.endTime)
+          : state.hours;
+
+        const r = state.rates;
+        const rawLabor = h * r.hourly;
+        const minApplied = rawLabor < r.minCallout;
+        const baseLabor = Math.max(r.minCallout, rawLabor);
+        const bonus = state.evening ? (baseLabor * (r.bonusPct / 100)) : 0;
+        const laborWithBonus = baseLabor + bonus;
+        const ridesCost = state.rides * r.fare;
+        const extra = Math.max(0, Number(state.extra) || 0);
+
+        const rawTotal = laborWithBonus + extra + (state.transportSeparate ? ridesCost : 0);
+        const total = roundToStep(rawTotal, r.roundTo);
+        const netTotal = state.transportSeparate
+          ? (total - ridesCost - extra)
+          : (total - ridesCost - extra);
+        const netHourly = h > 0 ? netTotal / h : 0;
+
+        return {
+          hours: h,
+          rawLabor,
+          minApplied,
+          baseLabor,
+          bonus,
+          ridesCost,
+          extra,
+          rawTotal,
+          total,
+          netTotal,
+          netHourly,
+        };
+      }
+
+      function buildMessage(calc) {
+        const parts = [];
+        if (state.note.trim()) {
+          parts.push(`За выезд (${state.note.trim()}): ${fmtRub(calc.total)}.`);
+        } else {
+          parts.push(`За сегодняшний выезд (${fmtHours(calc.hours)}): ${fmtRub(calc.total)}.`);
+        }
+
+        const details = [];
+        if (calc.minApplied) {
+          details.push(`работа (минималка) ${fmtRub(calc.baseLabor)}`);
+        } else {
+          details.push(`работа ${fmtHours(calc.hours)} × ${state.rates.hourly} ₽`);
+        }
+        if (calc.bonus > 0) {
+          details.push(`вечер/срочность +${state.rates.bonusPct}%`);
+        }
+        if (state.rides > 0 && state.transportSeparate) {
+          details.push(`проезд ${state.rides}×${state.rates.fare} ₽ = ${fmtRub(calc.ridesCost)}`);
+        } else if (state.rides > 0 && !state.transportSeparate) {
+          details.push(`проезд включён`);
+        }
+        if (calc.extra > 0) {
+          details.push(`доп. расходы ${fmtRub(calc.extra)}`);
+        }
+
+        let line2 = details.join(', ');
+        line2 = line2.charAt(0).toUpperCase() + line2.slice(1) + '.';
+        if (state.taxiNote) {
+          line2 += ' Такси для габарита отдельно.';
+        }
+        parts.push(line2);
+        return parts.join('\n');
+      }
+
+      function renderCalc() {
+        const calc = compute();
+
+        document.getElementById('hours-display').textContent = fmtHours(state.hours);
+        document.getElementById('hours-slider').value = String(Math.min(12, Math.max(0.5, state.hours)));
+        document.getElementById('range-result').textContent = fmtHours(calc.hours);
+        document.getElementById('mod-evening-label').textContent = `(+${state.rates.bonusPct}%)`;
+
+        document.getElementById('fare-inline').textContent = state.rates.fare;
+        document.getElementById('rides-display').textContent = state.rides;
+        document.getElementById('rides-cost-inline').textContent = fmtRub(calc.ridesCost);
+
+        // Transport mode buttons
+        const btnSep = document.getElementById('transport-separate');
+        const btnInc = document.getElementById('transport-included');
+        const activeClasses = ['border-studio-accent', 'dark:border-studio-darkAccent', 'bg-studio-accentSoft', 'dark:bg-studio-darkAccentSoft', 'text-studio-ink', 'dark:text-studio-darkInk'];
+        const idleClasses = ['border-studio-border', 'dark:border-studio-darkBorder', 'bg-studio-subtle', 'dark:bg-studio-darkSubtle', 'text-studio-muted', 'dark:text-studio-darkMuted'];
+
+        if (state.transportSeparate) {
+          btnSep.classList.add(...activeClasses);
+          btnSep.classList.remove(...idleClasses);
+          btnInc.classList.add(...idleClasses);
+          btnInc.classList.remove(...activeClasses);
+        } else {
+          btnInc.classList.add(...activeClasses);
+          btnInc.classList.remove(...idleClasses);
+          btnSep.classList.add(...idleClasses);
+          btnSep.classList.remove(...activeClasses);
+        }
+
+        // Totals
+        document.getElementById('summary-badge').textContent = fmtHours(calc.hours);
+        document.getElementById('total-price').textContent = fmtRub(calc.total);
+        document.getElementById('net-total').textContent = fmtRub(calc.netTotal);
+        document.getElementById('net-hourly').textContent = Math.round(calc.netHourly) + ' ₽/ч';
+
+        // Breakdown
+        const rows = [];
+        rows.push([
+          calc.minApplied
+            ? `Работа (минималка до 2 ч)`
+            : `Работа (${fmtHours(calc.hours)} × ${state.rates.hourly} ₽)`,
+          fmtRub(calc.baseLabor),
+        ]);
+        if (calc.bonus > 0) {
+          rows.push([`Надбавка (+${state.rates.bonusPct}%)`, '+' + fmtRub(calc.bonus)]);
+        }
+        if (state.rides > 0) {
+          rows.push([
+            state.transportSeparate
+              ? `Проезд (${state.rides} × ${state.rates.fare} ₽)`
+              : `Проезд (${state.rides} × ${state.rates.fare} ₽, за свой счёт)`,
+            state.transportSeparate ? '+' + fmtRub(calc.ridesCost) : '−' + fmtRub(calc.ridesCost) + ' из чистых',
+          ]);
+        }
+        if (calc.extra > 0) {
+          rows.push(['Доп. расходы', '+' + fmtRub(calc.extra)]);
+        }
+        if (calc.total !== Math.round(calc.rawTotal)) {
+          const diff = calc.total - Math.round(calc.rawTotal);
+          rows.push([
+            `Округление (до ${state.rates.roundTo} ₽)`,
+            (diff > 0 ? '+' : '') + diff + ' ₽',
+          ]);
+        }
+
+        const list = document.getElementById('breakdown-list');
+        list.innerHTML = rows.map(([label, val]) => `
+          <div class="flex items-baseline justify-between gap-3">
+            <dt class="text-studio-muted dark:text-studio-darkMuted">${label}</dt>
+            <dd class="font-semibold tabular-nums text-right whitespace-nowrap">${val}</dd>
+          </div>
+        `).join('');
+
+        // Message preview
+        document.getElementById('message-preview').textContent = buildMessage(calc);
+      }
+
+      function renderLog() {
+        document.getElementById('log-count-badge').textContent = state.log.length;
+
+        const tbody = document.getElementById('log-tbody');
+        if (state.log.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="7" class="px-5 py-8 text-center text-sm text-studio-muted dark:text-studio-darkMuted">
+                Журнал пока пуст. Сохрани первый расчёт на вкладке «Расчёт».
+              </td>
+            </tr>`;
+        } else {
+          tbody.innerHTML = state.log.map((row) => {
+            const fareSum = (row.rides || 0) * (row.fare ?? 75);
+            const perHour = row.hours > 0 ? Math.round((row.netTotal ?? row.total) / row.hours) : 0;
+            const fareText = row.rides > 0
+              ? `${fareSum} ₽${row.transportSeparate ? ' (+)' : ''}`
+              : (row.extra > 0 ? `${row.extra} ₽` : '—');
+            return `
+              <tr class="hover:bg-studio-subtle/60 dark:hover:bg-studio-darkSubtle/60 transition-colors">
+                <td class="px-5 py-3 tabular-nums text-studio-muted dark:text-studio-darkMuted whitespace-nowrap">${row.date}</td>
+                <td class="px-5 py-3">${escapeHtml(row.note || 'Выезд')}</td>
+                <td class="px-4 py-3 tabular-nums text-right whitespace-nowrap">${fmtHours(Number(row.hours) || 0)}</td>
+                <td class="px-4 py-3 tabular-nums text-right whitespace-nowrap text-studio-muted dark:text-studio-darkMuted">${fareText}</td>
+                <td class="px-4 py-3 tabular-nums text-right font-semibold whitespace-nowrap">${fmtRub(row.total)}</td>
+                <td class="px-4 py-3 tabular-nums text-right text-studio-accent dark:text-studio-darkAccent font-medium whitespace-nowrap">${perHour ? perHour + ' ₽/ч' : '—'}</td>
+                <td class="px-4 py-3 text-right">
+                  <button type="button" data-del="${row.id}" title="Удалить запись" aria-label="Удалить запись"
+                    class="text-studio-muted dark:text-studio-darkMuted hover:text-red-600 dark:hover:text-red-400 p-1 rounded-lg transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </td>
+              </tr>`;
+          }).join('');
+        }
+
+        const totalGross = state.log.reduce((s, r) => s + (Number(r.total) || 0), 0);
+        const totalNet = state.log.reduce((s, r) => s + (Number(r.netTotal ?? r.total) || 0), 0);
+        const totalHours = state.log.reduce((s, r) => s + (Number(r.hours) || 0), 0);
+
+        document.getElementById('stat-count').textContent = state.log.length;
+        document.getElementById('stat-gross').textContent = fmtRub(totalGross);
+        document.getElementById('stat-net').textContent = fmtRub(totalNet);
+        document.getElementById('stat-avg-hour').textContent = totalHours > 0
+          ? Math.round(totalNet / totalHours) + ' ₽/ч'
+          : '—';
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (c) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+      }
+
+      // Theme init
+      function applyTheme(dark) {
+        document.documentElement.classList.toggle('dark', dark);
+        document.getElementById('icon-moon').classList.toggle('hidden', dark);
+        document.getElementById('icon-sun').classList.toggle('hidden', !dark);
+        saveJSON(STORAGE_KEYS.theme, dark ? 'dark' : 'light');
+      }
+      const savedTheme = loadJSON(STORAGE_KEYS.theme, null);
+      applyTheme(savedTheme === 'dark');
+
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        applyTheme(!document.documentElement.classList.contains('dark'));
+      });
+
+      // Tabs
+      const tabCalc = document.getElementById('tab-calc');
+      const tabLog = document.getElementById('tab-log');
+      const viewCalc = document.getElementById('view-calc');
+      const viewLog = document.getElementById('view-log');
+
+      function switchTab(tab) {
+        const isCalc = tab === 'calc';
+        viewCalc.classList.toggle('hidden', !isCalc);
+        viewLog.classList.toggle('hidden', isCalc);
+        tabCalc.classList.toggle('tab-active', isCalc);
+        tabCalc.classList.toggle('text-studio-muted', !isCalc);
+        tabCalc.classList.toggle('dark:text-studio-darkMuted', !isCalc);
+        tabLog.classList.toggle('tab-active', !isCalc);
+        tabLog.classList.toggle('text-studio-muted', isCalc);
+        tabLog.classList.toggle('dark:text-studio-darkMuted', isCalc);
+        if (!isCalc) renderLog();
+      }
+      tabCalc.addEventListener('click', () => switchTab('calc'));
+      tabLog.addEventListener('click', () => switchTab('log'));
+
+      // Time mode switcher
+      const modeHours = document.getElementById('mode-hours');
+      const modeRange = document.getElementById('mode-range');
+      const hoursPanel = document.getElementById('hours-panel');
+      const rangePanel = document.getElementById('range-panel');
+
+      function setTimeMode(mode) {
+        state.timeMode = mode;
+        const isH = mode === 'hours';
+        hoursPanel.classList.toggle('hidden', !isH);
+        rangePanel.classList.toggle('hidden', isH);
+        modeHours.className = isH
+          ? 'px-2.5 py-1 rounded-md font-medium bg-studio-card dark:bg-studio-darkCard shadow-sm text-studio-ink dark:text-studio-darkInk'
+          : 'px-2.5 py-1 rounded-md font-medium text-studio-muted dark:text-studio-darkMuted';
+        modeRange.className = !isH
+          ? 'px-2.5 py-1 rounded-md font-medium bg-studio-card dark:bg-studio-darkCard shadow-sm text-studio-ink dark:text-studio-darkInk'
+          : 'px-2.5 py-1 rounded-md font-medium text-studio-muted dark:text-studio-darkMuted';
+        renderCalc();
+      }
+      modeHours.addEventListener('click', () => setTimeMode('hours'));
+      modeRange.addEventListener('click', () => setTimeMode('range'));
+
+      // Presets
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = PRESETS[btn.dataset.preset];
+          if (!p) return;
+          state.timeMode = 'hours';
+          state.hours = p.hours;
+          state.rides = p.rides;
+          state.evening = p.evening;
+          state.note = p.note;
+          document.getElementById('mod-evening').checked = p.evening;
+          document.getElementById('trip-note').value = p.note;
+          setTimeMode('hours');
+          showToast('Подставлен сценарий: ' + btn.textContent.trim());
+        });
+      });
+
+      // Hours controls
+      document.getElementById('hours-slider').addEventListener('input', (e) => {
+        state.hours = parseFloat(e.target.value);
+        renderCalc();
+      });
+      document.getElementById('hours-dec').addEventListener('click', () => {
+        state.hours = Math.max(0.5, +(state.hours - 0.5).toFixed(1));
+        renderCalc();
+      });
+      document.getElementById('hours-inc').addEventListener('click', () => {
+        state.hours = Math.min(24, +(state.hours + 0.5).toFixed(1));
+        renderCalc();
+      });
+
+      // Range controls
+      document.getElementById('time-start').addEventListener('input', (e) => {
+        state.startTime = e.target.value;
+        renderCalc();
+      });
+      document.getElementById('time-end').addEventListener('input', (e) => {
+        state.endTime = e.target.value;
+        renderCalc();
+      });
+
+      // Modifiers
+      document.getElementById('mod-evening').addEventListener('change', (e) => {
+        state.evening = e.target.checked;
+        renderCalc();
+      });
+      document.getElementById('mod-taxi').addEventListener('change', (e) => {
+        state.taxiNote = e.target.checked;
+        renderCalc();
+      });
+
+      // Transport controls
+      document.getElementById('rides-dec').addEventListener('click', () => {
+        state.rides = Math.max(0, state.rides - 1);
+        renderCalc();
+      });
+      document.getElementById('rides-inc').addEventListener('click', () => {
+        state.rides = Math.min(30, state.rides + 1);
+        renderCalc();
+      });
+      document.getElementById('transport-separate').addEventListener('click', () => {
+        state.transportSeparate = true;
+        renderCalc();
+      });
+      document.getElementById('transport-included').addEventListener('click', () => {
+        state.transportSeparate = false;
+        renderCalc();
+      });
+
+      document.getElementById('extra-cost').addEventListener('input', (e) => {
+        state.extra = parseFloat(e.target.value) || 0;
+        renderCalc();
+      });
+      document.getElementById('trip-note').addEventListener('input', (e) => {
+        state.note = e.target.value;
+        renderCalc();
+      });
+
+      // Rate settings bindings
+      function syncRateInputs() {
+        document.getElementById('rate-hourly').value = state.rates.hourly;
+        document.getElementById('rate-min').value = state.rates.minCallout;
+        document.getElementById('rate-fare').value = state.rates.fare;
+        document.getElementById('rate-round').value = String(state.rates.roundTo);
+        document.getElementById('rate-bonus').value = state.rates.bonusPct;
+      }
+      function updateRate(key, val) {
+        state.rates[key] = val;
+        saveJSON(STORAGE_KEYS.rates, state.rates);
+        renderCalc();
+      }
+      document.getElementById('rate-hourly').addEventListener('input', (e) => updateRate('hourly', Math.max(0, parseFloat(e.target.value) || 0)));
+      document.getElementById('rate-min').addEventListener('input', (e) => updateRate('minCallout', Math.max(0, parseFloat(e.target.value) || 0)));
+      document.getElementById('rate-fare').addEventListener('input', (e) => updateRate('fare', Math.max(0, parseFloat(e.target.value) || 0)));
+      document.getElementById('rate-round').addEventListener('change', (e) => updateRate('roundTo', parseInt(e.target.value, 10) || 1));
+      document.getElementById('rate-bonus').addEventListener('input', (e) => updateRate('bonusPct', Math.max(0, parseFloat(e.target.value) || 0)));
+      document.getElementById('reset-rates').addEventListener('click', () => {
+        state.rates = Object.assign({}, DEFAULT_RATES);
+        saveJSON(STORAGE_KEYS.rates, state.rates);
+        syncRateInputs();
+        renderCalc();
+        showToast('Тарифы сброшены к базовым');
+      });
+
+      // Copy message
+      document.getElementById('btn-copy').addEventListener('click', () => {
+        const text = document.getElementById('message-preview').textContent;
+        const done = () => {
+          const hint = document.getElementById('copy-hint');
+          hint.classList.remove('hidden');
+          clearTimeout(done._t);
+          done._t = setTimeout(() => hint.classList.add('hidden'), 1800);
+          showToast('Текст скопирован');
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+        } else {
+          fallbackCopy(text, done);
+        }
+      });
+
+      function fallbackCopy(text, cb) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) { /* ignore */ }
+        document.body.removeChild(ta);
+        cb();
+      }
+
+      // Save to log
+      document.getElementById('btn-save-log').addEventListener('click', () => {
+        const calc = compute();
+        const now = new Date();
+        const dd = String(now.getDate()).padStart(2, '0');
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const entry = {
+          id: 'trip-' + Date.now(),
+          date: `${dd}.${mm}`,
+          note: state.note.trim() || `Выезд (${fmtHours(calc.hours)})`,
+          hours: calc.hours,
+          rides: state.rides,
+          fare: state.rates.fare,
+          transportSeparate: state.transportSeparate,
+          extra: calc.extra,
+          total: calc.total,
+          netTotal: calc.netTotal,
+        };
+        state.log.unshift(entry);
+        saveJSON(STORAGE_KEYS.log, state.log);
+        renderLog();
+        showToast('Сохранено в журнал');
+      });
+
+      // Delete log entry (delegated)
+      document.getElementById('log-tbody').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-del]');
+        if (!btn) return;
+        const id = btn.dataset.del;
+        state.log = state.log.filter((item) => item.id !== id);
+        saveJSON(STORAGE_KEYS.log, state.log);
+        renderLog();
+      });
+
+      // Restore seed entries
+      document.getElementById('btn-restore-demo').addEventListener('click', () => {
+        state.log = SEED_LOG.map((item) => Object.assign({}, item));
+        saveJSON(STORAGE_KEYS.log, state.log);
+        renderLog();
+        showToast('Записи из переписки восстановлены');
+      });
+
+      // Export CSV
+      document.getElementById('btn-export-csv').addEventListener('click', () => {
+        const header = ['Дата', 'Задача', 'Часы', 'Поездки', 'Тариф поездки', 'Доп. расходы', 'Итого', 'Чистыми'];
+        const lines = [header.join(';')];
+        state.log.forEach((r) => {
+          lines.push([
+            r.date,
+            `"${String(r.note || '').replace(/"/g, '""')}"`,
+            String(r.hours).replace('.', ','),
+            r.rides || 0,
+            r.fare ?? 75,
+            r.extra || 0,
+            r.total,
+            r.netTotal ?? r.total,
+          ].join(';'));
+        });
+        const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'courier_log.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      // Initial render
+      syncRateInputs();
+      renderCalc();
+      renderLog();
+    })();
+  </script>
+</body>
+</html>
