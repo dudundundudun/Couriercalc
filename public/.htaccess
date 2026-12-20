@@ -2,9 +2,18 @@ DirectoryIndex index.html
 Options -Indexes
 
 # Запрещаем прямой доступ к резервной папке данных (если хостинг запрещает хранение выше public_html)
+# и переводим весь HTTP-трафик на защищённый HTTPS (с учётом прокси SpaceWeb)
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  SetEnvIf X-Forwarded-Proto https SERVER_PORT=443
+  SetEnvIf X-Forwarded-Proto https HTTPS=on
+
   RewriteRule ^api/data(?:/|$) - [F,L]
+
+  RewriteCond %{HTTPS} !=on [NC]
+  RewriteCond %{HTTP:HTTPS} !=on [NC]
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+  RewriteRule ^ https://elka.kfs-shop.ru%{REQUEST_URI} [R=301,L]
 </IfModule>
 
 # Сжатие для быстрой загрузки на мобильном интернете
