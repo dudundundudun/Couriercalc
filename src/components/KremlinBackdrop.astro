@@ -1,0 +1,367 @@
+---
+// Pure CSS + lightweight inline SVG illustration modeled faithfully after the user's photo:
+// State Kremlin Palace (left, generated with exact perspective math) +
+// Troitskaya Tower with emerald tent roof & ruby star (right).
+// Dark theme: fireworks above buildings. Light theme: falling snow + accumulating drifts.
+
+const X_END = 416;
+const K = 2.05; // wide-angle architectural foreshortening factor
+const BAYS = 13;
+
+const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
+const proj = (t: number) => (t * K) / (1 + t * (K - 1));
+const px = (u: number) => +(u * X_END).toFixed(1);
+
+// Key vertical lines in perspective (left edge u=0 -> right corner u=1)
+const yTop = (u: number) => +lerp(20, 228, u).toFixed(1);
+const yFriezeTop = (u: number) => +lerp(48, 240, u).toFixed(1);
+const yFriezeBot = (u: number) => +lerp(108, 264, u).toFixed(1);
+const yUpperBand = (u: number) => +lerp(208, 326, u).toFixed(1);
+const yMid = (u: number) => +lerp(312, 378, u).toFixed(1);
+const yLowerBand = (u: number) => +lerp(426, 434, u).toFixed(1);
+const yBot = (u: number) => +lerp(542, 488, u).toFixed(1);
+
+interface Bay {
+  x0: number;
+  x1: number;
+  xSide: number;
+  xMidGlass: number;
+  u0: number;
+  u1: number;
+  uSide: number;
+  uMidGlass: number;
+}
+
+// Compute marble pylons (front face + shadowed inner blade return) and recessed glass bays
+const bays: Bay[] = [];
+for (let i = 0; i < BAYS; i++) {
+  const u0 = proj(i / BAYS);
+  const u1 = proj((i + 1) / BAYS);
+  const span = u1 - u0;
+  const uSideEnd = u0 + span * 0.44;
+  const uGlassMid = (uSideEnd + u1) / 2;
+  bays.push({
+    x0: px(u0),
+    x1: px(u1),
+    xSide: px(uSideEnd),
+    xMidGlass: px(uGlassMid),
+    u0,
+    u1,
+    uSide: uSideEnd,
+    uMidGlass: uGlassMid,
+  });
+}
+
+// Vertical ribs for the signature fluted glass parapet along the roof crown
+const parapetRibs: { x: number; y1: number; y2: number }[] = [];
+for (let i = 1; i <= 42; i++) {
+  const u = proj(i / 43);
+  parapetRibs.push({ x: px(u), y1: yTop(u), y2: yFriezeTop(u) });
+}
+
+// Marble slab seams on each pylon
+const finSeams = [0.22, 0.44, 0.66, 0.85];
+
+// Canopy spanning from bay 1.5 to bay 10.5
+const canU0 = 0.14;
+const canU1 = 0.88;
+const canX0 = px(canU0);
+const canX1 = px(canU1);
+
+// Subtle entrance door dividers beneath the canopy
+const doorXs: { x: number; yTop: number; yBot: number }[] = [];
+for (let i = 0; i <= 10; i++) {
+  const t = i / 10;
+  const u = lerp(canU0 + 0.04, canU1 - 0.05, t);
+  doorXs.push({
+    x: px(u),
+    yTop: +lerp(424, 418, t).toFixed(1),
+    yBot: +lerp(528, 488, t).toFixed(1),
+  });
+}
+
+// Emblem & flagpole positioned inside the open left margin (even on 1600px screens)
+const emblemU = 0.34;
+const emblemX = px(emblemU);
+const emblemY = +((yFriezeTop(emblemU) + yFriezeBot(emblemU)) / 2).toFixed(1);
+const emblemAngle = +(Math.atan2(yFriezeTop(1) - yFriezeTop(0), X_END) * (180 / Math.PI)).toFixed(1);
+const poleU = 0.25;
+const poleX = px(poleU);
+const poleBaseY = yTop(poleU);
+
+const pts = (...pairs: [number, number][]) => pairs.map(([x, y]) => `${x},${y}`).join(' ');
+---
+<div class="kremlin-backdrop" aria-hidden="true">
+  <!-- Fireworks & starry sky (dark theme) / Falling snow (light theme) behind buildings -->
+  <canvas id="fireworks-canvas" class="kremlin-fireworks"></canvas>
+
+  <!-- Left margin: State Kremlin Palace (Государственный Кремлёвский Дворец) -->
+  <div class="palace-wrap">
+    <svg class="palace-svg" viewBox="0 0 430 560" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="palace-upper-glow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--p-upper-dark)" />
+          <stop offset="65%" stop-color="var(--p-upper-warm)" />
+          <stop offset="100%" stop-color="var(--p-upper-bright)" />
+        </linearGradient>
+        <linearGradient id="palace-lower-glow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--p-lower-top)" />
+          <stop offset="55%" stop-color="var(--p-lower-mid)" />
+          <stop offset="100%" stop-color="var(--p-lower-bot)" />
+        </linearGradient>
+        <linearGradient id="palace-canopy-soffit" x1="0" y1="0" x2="1" y2="0.2">
+          <stop offset="0%" stop-color="var(--p-soffit-bright)" />
+          <stop offset="60%" stop-color="var(--p-soffit-mid)" />
+          <stop offset="100%" stop-color="var(--p-soffit-dim)" />
+        </linearGradient>
+        <linearGradient id="palace-lobby-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--p-lobby-top)" />
+          <stop offset="100%" stop-color="var(--p-lobby-bot)" />
+        </linearGradient>
+        <linearGradient id="palace-frieze-grad" x1="0" y1="0" x2="1" y2="0.25">
+          <stop offset="0%" stop-color="var(--p-frieze)" />
+          <stop offset="100%" stop-color="var(--p-frieze-end)" />
+        </linearGradient>
+      </defs>
+
+      <!-- Flagpole rising above roofline -->
+      <line x1={poleX} y1={poleBaseY + 2} x2={poleX} y2={poleBaseY - 58} class="p-flagpole" stroke-width="2" />
+      <circle cx={poleX} cy={poleBaseY - 60} r="2.6" class="p-gold" />
+
+      <!-- Recessed glass facade (upper warm amber hall + lower luminous ivory foyer) -->
+      <polygon
+        points={pts([0, yFriezeBot(0)], [X_END, yFriezeBot(1)], [X_END, yMid(1)], [0, yMid(0)])}
+        fill="url(#palace-upper-glow)"
+      />
+      <polygon
+        points={pts([0, yMid(0)], [X_END, yMid(1)], [X_END, yBot(1)], [0, yBot(0)])}
+        fill="url(#palace-lower-glow)"
+      />
+
+      <!-- Subtle architectural gallery glow & decorative wall banner silhouettes inside ground foyer -->
+      <polygon points="10,432 82,428 82,472 10,482" class="p-interior-tint" />
+      <polygon points="94,428 148,425 148,464 94,471" class="p-interior-tint" />
+
+      <!-- Slim horizontal window transoms & floor slabs receding in perspective -->
+      <line x1="0" y1={yUpperBand(0)} x2={X_END} y2={yUpperBand(1)} class="p-mullion" stroke-width="1.6" />
+      <line x1="0" y1={yMid(0)} x2={X_END} y2={yMid(1)} class="p-slab" stroke-width="4.2" />
+      <line x1="0" y1={yMid(0)} x2={X_END} y2={yMid(1)} class="p-mullion-strong" stroke-width="1.5" />
+      <line x1="0" y1={yLowerBand(0)} x2={X_END} y2={yLowerBand(1)} class="p-mullion" stroke-width="1.4" />
+
+      <!-- Perspective glass bay mullions + deep angled white marble pylons (blade fins) -->
+      {bays.map((b) => {
+        const uFace = b.u0 + (b.u1 - b.u0) * 0.24;
+        const xFace = px(uFace);
+        return (
+          <g>
+            {/* Thin vertical mullion dividing each tall glass bay */}
+            <line
+              x1={b.xMidGlass}
+              y1={yFriezeBot(b.uMidGlass)}
+              x2={b.xMidGlass}
+              y2={yBot(b.uMidGlass)}
+              class="p-mullion"
+              stroke-width="1.1"
+            />
+            {/* Deep angled shadowed side wall of the marble pylon */}
+            <polygon
+              points={pts(
+                [xFace, yFriezeBot(uFace)],
+                [b.xSide, yFriezeBot(b.uSide) + 2],
+                [b.xSide, yBot(b.uSide) - 2],
+                [xFace, yBot(uFace)],
+              )}
+              class="p-marble-side"
+            />
+            {/* Bright floodlit front marble face of the pylon */}
+            <polygon
+              points={pts(
+                [b.x0, yFriezeBot(b.u0)],
+                [xFace, yFriezeBot(uFace)],
+                [xFace, yBot(uFace)],
+                [b.x0, yBot(b.u0)],
+              )}
+              class="p-marble"
+            />
+            {/* Horizontal stone slab joints across the marble pylon */}
+            {finSeams.map((s) => (
+              <line
+                x1={b.x0}
+                y1={+lerp(yFriezeBot(b.u0), yBot(b.u0), s).toFixed(1)}
+                x2={xFace}
+                y2={+lerp(yFriezeBot(uFace), yBot(uFace), s).toFixed(1)}
+                class="p-seam"
+                stroke-width="0.8"
+              />
+            ))}
+          </g>
+        );
+      })}
+
+      <!-- Solid marble right outer corner wall (as in photo) -->
+      <polygon
+        points={pts([X_END, yFriezeBot(1)], [426, yFriezeBot(1) + 2], [426, yBot(1) - 1], [X_END, yBot(1)])}
+        class="p-marble-edge"
+      />
+
+      <!-- Signature translucent fluted glass crown parapet along roof -->
+      <polygon
+        points={pts([0, yTop(0)], [X_END + 6, yTop(1) + 2], [X_END + 6, yFriezeTop(1) + 2], [0, yFriezeTop(0)])}
+        class="p-parapet"
+      />
+      <g class="p-parapet-rib" stroke-width="0.9">
+        {parapetRibs.map((rib) => (
+          <line x1={rib.x} y1={rib.y1} x2={rib.x} y2={rib.y2} />
+        ))}
+      </g>
+      <line x1="0" y1={yTop(0)} x2={X_END + 6} y2={yTop(1) + 2} class="p-roof-edge" stroke-width="1.8" />
+
+      <!-- Monumental marble frieze band -->
+      <polygon
+        points={pts([0, yFriezeTop(0)], [X_END + 8, yFriezeTop(1) + 2], [X_END + 8, yFriezeBot(1) + 2], [0, yFriezeBot(0)])}
+        fill="url(#palace-frieze-grad)"
+      />
+      <line x1="0" y1={yFriezeBot(0)} x2={X_END + 8} y2={yFriezeBot(1) + 2} class="p-seam" stroke-width="1.6" />
+
+      <!-- Detailed gilded Russian Double-Headed Eagle Coat of Arms centered on the frieze -->
+      <g transform={`translate(${emblemX} ${emblemY}) rotate(${emblemAngle}) scale(0.95)`}>
+        {/* Outer soft gold glow */}
+        <circle cx="0" cy="0" r="19" class="p-emblem-glow" />
+        {/* Layered spread left & right wings */}
+        <path d="M-2,-4 C-8,-14 -19,-15 -22,-6 C-18,-4 -15,-5 -11,-1 C-16,-1 -19,2 -20,6 C-15,5 -11,4 -7,5 C-11,8 -13,11 -11,13 C-7,11 -4,8 -2,7 Z" class="p-gold" />
+        <path d="M2,-4 C8,-14 19,-15 22,-6 C18,-4 15,-5 11,-1 C16,-1 19,2 20,6 C15,5 11,4 7,5 C11,8 13,11 11,13 C7,11 4,8 2,7 Z" class="p-gold" />
+        {/* Tail fan */}
+        <path d="M-5,8 L0,18 L5,8 L2,10 L0,14 L-2,10 Z" class="p-gold" />
+        {/* Two crowned heads & central large imperial crown */}
+        <circle cx="-4.2" cy="-10.5" r="2.1" class="p-gold" />
+        <circle cx="4.2" cy="-10.5" r="2.1" class="p-gold" />
+        <path d="M-5.5,-13.2 L-4.2,-15.8 L-2.9,-13.2 M2.9,-13.2 L4.2,-15.8 L5.5,-13.2 M-2.6,-15.4 L0,-19.2 L2.6,-15.4 Z" class="p-gold" />
+        {/* Central shield breast */}
+        <path d="M-5.5,-4.5 L5.5,-4.5 L5.5,3 C5.5,7.2 0,9.5 0,9.5 C0,9.5 -5.5,7.2 -5.5,3 Z" class="p-gold-deep" />
+        <path d="M-3.5,-2.5 L3.5,-2.5 L3.5,2.4 C3.5,5.2 0,6.8 0,6.8 C0,6.8 -3.5,5.2 -3.5,2.4 Z" class="p-gold" />
+      </g>
+
+      <!-- Subtle warm light wash onto the stone plaza under the entrance -->
+      <polygon points="18,542 406,492 406,522 18,558" class="p-plaza-reflection" />
+
+      <!-- Bright illuminated glass vestibule entrance lobby under the canopy -->
+      <polygon
+        points={pts([canX0 + 18, 424], [canX1 - 12, 418], [canX1 - 12, 488], [canX0 + 18, 528])}
+        fill="url(#palace-lobby-grad)"
+      />
+      <!-- Vestibule glass frame grid & doors -->
+      <g class="p-door-frame" stroke-width="1.3">
+        {doorXs.map((d) => (
+          <line x1={d.x} y1={d.yTop} x2={d.x} y2={d.yBot} />
+        ))}
+        <line x1={canX0 + 18} y1="454" x2={canX1 - 12} y2="444" stroke-width="1.5" />
+        <line x1={canX0 + 18} y1="496" x2={canX1 - 12} y2="468" stroke-width="1.2" />
+      </g>
+
+      <!-- Iconic wide cantilevered glass entrance canopy (козырёк) -->
+      <!-- Bright lit soffit underside -->
+      <polygon
+        points={pts([canX0 - 20, 404], [canX0 + 46, 376], [canX1 + 26, 402], [canX1 - 6, 422])}
+        fill="url(#palace-canopy-soffit)"
+      />
+      <!-- Subtle ceiling light grid lines underneath the canopy -->
+      <g class="p-canopy-grid" stroke-width="0.9">
+        <line x1="88" y1="395" x2="348" y2="412" />
+        <line x1="68" y1="400" x2="366" y2="417" />
+        <line x1="126" y1="386" x2="108" y2="410" />
+        <line x1="176" y1="390" x2="162" y2="414" />
+        <line x1="226" y1="394" x2="216" y2="417" />
+        <line x1="276" y1="398" x2="270" y2="419" />
+        <line x1="322" y1="401" x2="318" y2="421" />
+      </g>
+      <!-- Canopy fascia front & right bevel -->
+      <polygon
+        points={pts([canX0 - 20, 404], [canX1 - 6, 422], [canX1 - 6, 434], [canX0 - 20, 420])}
+        class="p-canopy-edge"
+      />
+      <polygon
+        points={pts([canX1 - 6, 422], [canX1 + 26, 402], [canX1 + 26, 412], [canX1 - 6, 434])}
+        class="p-marble-side"
+      />
+    </svg>
+  </div>
+
+  <!-- Right margin: Troitskaya Tower (Троицкая башня) with emerald tent roof & ruby star -->
+  <div class="troitskaya-wrap">
+    <svg class="troitskaya-svg" viewBox="0 0 240 540" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Low Kremlin wall segment with swallowtail merlons extending left from the tower (as in photo) -->
+      <g class="t-wall-group">
+        <path d="M0 540V462h6v-18l9 10 9-10v18h8v-18l9 10 9-10v18h10v78H0z" class="t-brick-deep" />
+        <rect x="0" y="472" width="58" height="3" class="t-white-trim" />
+      </g>
+
+      <!-- Ruby-red Kremlin star halo & 5-pointed star -->
+      <circle cx="132" cy="28" r="22" class="t-ruby-glow" />
+      <path d="M132 10l4.6 10.6 11.5 1-8.7 7.6 2.7 11.2L132 34.4l-10.1 6 2.7-11.2-8.7-7.6 11.5-1z" class="t-ruby" />
+      <!-- Gilded spire shaft -->
+      <rect x="130" y="39" width="4" height="22" class="t-gold" />
+
+      <!-- Tall emerald-green octagonal tent roof (шатёр) -->
+      <polygon points="132,59 99,212 165,212" class="t-roof" />
+      <polygon points="132,59 116,212 148,212" class="t-roof-mid" />
+      <polygon points="132,59 132,212 165,212" class="t-roof-shade" />
+      <line x1="122" y1="108" x2="142" y2="108" class="t-roof-rib" stroke-width="1.2" />
+      <line x1="112" y1="158" x2="152" y2="158" class="t-roof-rib" stroke-width="1.2" />
+
+      <!-- Upper watch belfry collar -->
+      <rect x="96" y="210" width="72" height="24" class="t-brick-bright" />
+      <rect x="103" y="215" width="10" height="14" rx="5" class="t-cutout" />
+      <rect x="119" y="215" width="10" height="14" rx="5" class="t-cutout" />
+      <rect x="135" y="215" width="10" height="14" rx="5" class="t-cutout" />
+      <rect x="151" y="215" width="10" height="14" rx="5" class="t-cutout" />
+      <rect x="91" y="232" width="82" height="6" rx="2" class="t-white-trim" />
+
+      <!-- Ornate red-brick tier with white-trimmed kokoshnik gables -->
+      <rect x="78" y="238" width="108" height="44" class="t-brick-bright" />
+      <path d="M88 260c0-14 22-14 22 0M114 258c0-16 36-16 36 0M154 260c0-14 22-14 22 0" class="t-white-stroke" stroke-width="3" fill="none" />
+      <rect x="92" y="258" width="14" height="18" rx="7" class="t-cutout" />
+      <rect x="125" y="256" width="14" height="20" rx="7" class="t-cutout" />
+      <rect x="158" y="258" width="14" height="18" rx="7" class="t-cutout" />
+
+      <!-- 4 iconic corner turrets with green pointed roofs -->
+      <rect x="52" y="274" width="18" height="40" class="t-white-band" />
+      <rect x="55" y="282" width="12" height="14" rx="6" class="t-cutout" />
+      <polygon points="61,232 48,274 74,274" class="t-roof" />
+      <rect x="194" y="274" width="18" height="40" class="t-white-band" />
+      <rect x="197" y="282" width="12" height="14" rx="6" class="t-cutout" />
+      <polygon points="203,232 190,274 216,274" class="t-roof-shade" />
+      <rect x="72" y="254" width="14" height="30" class="t-white-band" />
+      <polygon points="79,224 69,254 89,254" class="t-roof-mid" />
+      <rect x="178" y="254" width="14" height="30" class="t-white-band" />
+      <polygon points="185,224 175,254 195,254" class="t-roof-shade" />
+
+      <!-- Transition cornice band -->
+      <rect x="52" y="282" width="160" height="8" rx="2" class="t-white-trim" />
+      <rect x="56" y="290" width="152" height="26" class="t-brick-deep" />
+      <rect x="46" y="314" width="172" height="10" rx="2" class="t-white-trim" />
+
+      <!-- Main warm terracotta square lower bastion -->
+      <rect x="50" y="324" width="164" height="216" class="t-brick" />
+      <rect x="180" y="324" width="34" height="216" class="t-brick-deep" />
+      <rect x="74" y="346" width="10" height="26" rx="5" class="t-cutout" />
+      <rect x="127" y="346" width="10" height="26" rx="5" class="t-cutout" />
+      <rect x="180" y="346" width="10" height="26" rx="5" class="t-cutout" />
+      <rect x="50" y="392" width="164" height="6" class="t-white-trim" />
+      <rect x="86" y="422" width="12" height="24" rx="6" class="t-cutout" />
+      <rect x="166" y="422" width="12" height="24" rx="6" class="t-cutout" />
+      <circle cx="132" cy="492" r="10" class="t-lamp-glow" />
+      <circle cx="132" cy="492" r="3.5" class="t-gold" />
+      <path d="M224 446l-18 32h9l-14 30h46l-14-30h9l-18-32z" class="t-pine" />
+    </svg>
+  </div>
+
+  <!-- Quiet horizontal stone plaza band uniting Palace & Tower along the bottom -->
+  <div class="plaza-floor"></div>
+
+  <!-- Accumulating snowdrifts along the bottom edge (shown in light theme) -->
+  <canvas id="snow-drifts-canvas" class="snow-drifts-canvas"></canvas>
+</div>
+
+<script>
+  import '../scripts/kremlinEffects';
+</script>

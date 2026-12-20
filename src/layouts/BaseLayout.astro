@@ -1,0 +1,38 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Помощник по выездам — Кремлёвская ёлка 2026–2027',
+  description = 'Общий калькулятор выездов, маршрутов и журнал поездок на подготовку Кремлёвской ёлки 2026–2027.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#1F5C45" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+    <script is:inline>
+      try {
+        var raw = localStorage.getItem('courier_calc_theme_v1');
+        var saved = raw ? JSON.parse(raw) : null;
+        if (saved === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body class="bg-elka-bg text-elka-ink dark:bg-elka-darkBg dark:text-elka-darkInk min-h-screen transition-colors duration-200 selection:bg-elka-pineSoft selection:text-elka-pine dark:selection:bg-elka-darkPineSoft dark:selection:text-elka-darkPine">
+    <slot />
+  </body>
+</html>

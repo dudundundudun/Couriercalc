@@ -1,0 +1,23 @@
+{
+  "name": "elka-courier-calc",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "zip": "python scripts/build-zip.py"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.2.5",
+    "@tailwindcss/vite": "^4.1.0",
+    "astro": "5.18.2",
+    "tailwindcss": "^4.1.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.8",
+    "typescript": "5.8.3"
+  }
+}

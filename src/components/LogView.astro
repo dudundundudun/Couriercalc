@@ -1,0 +1,64 @@
+---
+---
+<section id="view-log" class="mt-4 sm:mt-6 space-y-4 sm:space-y-5">
+  <!-- Stats cards -->
+  <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+    <div class="bg-elka-card dark:bg-elka-darkCard rounded-2xl border border-elka-border dark:border-elka-darkBorder p-3.5 sm:p-4">
+      <div class="text-xs text-elka-muted dark:text-elka-darkMuted">Выездов</div>
+      <div id="stat-count" class="text-lg sm:text-2xl font-bold mt-1 tabular-nums">0</div>
+    </div>
+    <div class="bg-elka-card dark:bg-elka-darkCard rounded-2xl border border-elka-border dark:border-elka-darkBorder p-3.5 sm:p-4">
+      <div class="text-xs text-elka-muted dark:text-elka-darkMuted">Получено</div>
+      <div id="stat-gross" class="text-lg sm:text-2xl font-bold mt-1 tabular-nums">0 ₽</div>
+    </div>
+    <div class="bg-elka-card dark:bg-elka-darkCard rounded-2xl border border-elka-border dark:border-elka-darkBorder p-3.5 sm:p-4">
+      <div class="text-xs text-elka-muted dark:text-elka-darkMuted">Чистыми</div>
+      <div id="stat-net" class="text-lg sm:text-2xl font-bold mt-1 tabular-nums text-elka-pine dark:text-elka-darkPine">0 ₽</div>
+    </div>
+  </div>
+
+  <!-- Log Container -->
+  <div class="bg-elka-card dark:bg-elka-darkCard rounded-2xl border border-elka-border dark:border-elka-darkBorder overflow-hidden">
+    <div class="px-4 sm:px-5 py-4 border-b border-elka-border dark:border-elka-darkBorder flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-sm font-semibold">История выездов по проекту</h2>
+        <p id="sync-status" class="text-xs text-elka-muted dark:text-elka-darkMuted">Подключение к общей базе сайта…</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-sync-refresh" type="button" class="min-h-[38px] px-3 py-1.5 rounded-xl border border-elka-pine/40 dark:border-elka-darkPine/50 bg-elka-pineSoft/60 dark:bg-elka-darkPineSoft text-elka-pine dark:text-elka-darkPine text-xs font-semibold hover:bg-elka-pineSoft transition-colors touch-manipulation">
+          Обновить
+        </button>
+        <button id="btn-export-csv" type="button" class="min-h-[38px] px-3 py-1.5 rounded-xl border border-elka-border dark:border-elka-darkBorder text-xs font-medium hover:bg-elka-subtle dark:hover:bg-elka-darkSubtle transition-colors touch-manipulation">
+          Скачать CSV
+        </button>
+        <button id="btn-restore-demo" type="button" title="Добавить недостающие стартовые записи, не удаляя новые" class="min-h-[38px] px-3 py-1.5 rounded-xl border border-elka-border dark:border-elka-darkBorder text-xs font-medium text-elka-muted dark:text-elka-darkMuted hover:text-elka-ink dark:hover:text-elka-darkInk hover:bg-elka-subtle dark:hover:bg-elka-darkSubtle transition-colors touch-manipulation">
+          Вернуть историю
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Cards View (< 640px) -->
+    <div id="log-mobile-cards" class="sm:hidden divide-y divide-elka-border dark:divide-elka-darkBorder">
+      <!-- populated by JS -->
+    </div>
+
+    <!-- Desktop Table View (>= 640px) -->
+    <div class="hidden sm:block overflow-x-auto">
+      <table class="w-full text-sm text-left">
+        <thead class="bg-elka-subtle dark:bg-elka-darkSubtle text-xs text-elka-muted dark:text-elka-darkMuted">
+          <tr>
+            <th class="px-5 py-3 font-semibold whitespace-nowrap">Дата</th>
+            <th class="px-5 py-3 font-semibold">Маршрут / задача</th>
+            <th class="px-4 py-3 font-semibold whitespace-nowrap text-right">Часы</th>
+            <th class="px-4 py-3 font-semibold whitespace-nowrap text-right">Проезд</th>
+            <th class="px-4 py-3 font-semibold whitespace-nowrap text-right">Итого</th>
+            <th class="px-4 py-3 font-semibold text-right"></th>
+          </tr>
+        </thead>
+        <tbody id="log-tbody" class="divide-y divide-elka-border dark:divide-elka-darkBorder">
+          <!-- populated by JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>

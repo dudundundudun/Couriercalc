@@ -1,0 +1,202 @@
+---
+---
+<main id="view-calc" class="hidden mt-4 sm:mt-6 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+  <!-- Left Column: Inputs -->
+  <section class="lg:col-span-7 space-y-4 sm:space-y-5">
+    <!-- Time block -->
+    <div class="bg-elka-card dark:bg-elka-darkCard rounded-2xl border border-elka-border dark:border-elka-darkBorder p-4 sm:p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-sm font-semibold">Время работы</h2>
+        <div class="inline-flex p-0.5 rounded-xl bg-elka-subtle dark:bg-elka-darkSubtle border border-elka-border dark:border-elka-darkBorder text-xs">
+          <button id="mode-hours" type="button" class="min-h-[34px] px-3 py-1 rounded-lg font-medium bg-elka-card dark:bg-elka-darkCard shadow-sm text-elka-ink dark:text-elka-darkInk touch-manipulation">
+            Часы
+          </button>
+          <button id="mode-range" type="button" class="min-h-[34px] px-3 py-1 rounded-lg font-medium text-elka-muted dark:text-elka-darkMuted touch-manipulation">
+            С — до
+          </button>
+        </div>
+      </div>
+
+      <!-- Hours input mode -->
+      <div id="hours-panel" class="space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <label for="hours-slider" class="text-xs sm:text-sm text-elka-muted dark:text-elka-darkMuted">Длительность выезда</label>
+          <div class="flex items-center gap-2">
+            <button id="hours-dec" type="button" aria-label="Уменьшить время на 30 минут" class="w-11 h-11 rounded-xl border border-elka-border dark:border-elka-darkBorder bg-elka-subtle dark:bg-elka-darkSubtle active:scale-95 hover:border-elka-pine font-bold text-lg touch-manipulation">−</button>
+            <span id="hours-display" class="min-w-[4.5rem] text-center text-lg font-bold tabular-nums">4,0 ч</span>
+            <button id="hours-inc" type="button" aria-label="Увеличить время на 30 минут" class="w-11 h-11 rounded-xl border border-elka-border dark:border-elka-darkBorder bg-elka-subtle dark:bg-elka-darkSubtle active:scale-95 hover:border-elka-pine font-bold text-lg touch-manipulation">+</button>
+          </div>
+        </div>
+        <input id="hours-slider" type="range" min="0.5" max="12" step="0.5" value="4" class="w-full cursor-pointer" />
+        <div class="flex justify-between text-[11px] text-elka-muted dark:text-elka-darkMuted tabular-nums">
+          <span>0,5 ч</span>
+          <span>3 ч</span>
+          <span>6 ч</span>
+          <span>9 ч</span>
+          <span>12 ч</span>
+        </div>
+      </div>
+
+      <!-- Range input mode -->
+      <div id="range-panel" class="hidden space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="time-start" class="block text-xs text-elka-muted dark:text-elka-darkMuted mb-1">Начало</label>
+            <input id="time-start" type="time" value="13:00"
+              class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-elka-border dark:border-elka-darkBorder bg-elka-subtle dark:bg-elka-darkSubtle text-base sm:text-sm font-medium focus:outline-none focus:border-elka-pine dark:focus:border-elka-darkPine" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="time-end" class="text-xs text-elka-muted dark:text-elka-darkMuted">Окончание</label>
+              <button id="btn-end-now" type="button" class="text-xs font-semibold text-elka-pine dark:text-elka-darkPine hover:underline touch-manipulation">
+                Сейчас
+              </button>
+            </div>
+            <input id="time-end" type="time" value="17:00"
+              class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-elka-border dark:border-elka-darkBorder bg-elka-subtle dark:bg-elka-darkSubtle text-base sm:text-sm font-medium focus:outline-none focus:border-elka-pine dark:focus:border-elka-darkPine" />
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-xs text-elka-muted dark:text-elka-darkMuted">
+          <span>Округление до 30 минут</span>
+          <span id="range-result" class="font-semibold text-elka-ink dark:text-elka-darkInk tabular-nums">4,0 ч</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Today's Trips (dynamic list with Moscow autocomplete) -->
+    <div class="bg-elka-card dark:bg-elka-darkCard rounded-2xl border border-elka-border dark:border-elka-darkBorder p-4 sm:p-5 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-semibold">Поездки сегодня</h2>
+          <span id="geo-status" class="text-[11px] text-elka-muted dark:text-elka-darkMuted">Автоподсказки метро и улиц Москвы</span>
+        </div>
+        <button id="trips-clear" type="button"
+          class="min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-medium text-elka-muted dark:text-elka-darkMuted hover:text-elka-ink dark:hover:text-elka-darkInk transition-colors touch-manipulation">
+          Очистить
+        </button>
+      </div>
+
+      <div id="trips-list" class="space-y-2.5">
+        <!-- Dynamic trip rows rendered by JS -->
+      </div>
+
+      <button id="btn-add-trip" type="button"
+        class="w-full min-h-[44px] px-4 py-2 rounded-xl border border-dashed border-elka-pine/45 dark:border-elka-darkPine/50 bg-elka-pineSoft/40 dark:bg-elka-darkPineSoft/40 hover:bg-elka-pineSoft/75 dark:hover:bg-elka-darkPineSoft/70 text-elka-pine dark:text-elka-darkPine font-semibold text-sm transition-colors flex items-center justify-center gap-1.5 touch-manipulation">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        Добавить поездку
+      </button>
+    </div>
+
+    <!-- Settings Accordion -->
+    <details class="bg-elka-card dark:bg-elka-darkCard rounded-2xl border border-elka-border dark:border-elka-darkBorder group">
+      <summary class="px-4 sm:px-5 py-4 min-h-[52px] flex items-center justify-between cursor-pointer select-none list-none text-sm font-semibold touch-manipulation">
+        <span>Настройки ставок</span>
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-elka-muted dark:text-elka-darkMuted transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </summary>
+      <div class="px-4 sm:px-5 pb-5 pt-2 border-t border-elka-border dark:border-elka-darkBorder grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="rate-hourly" class="block text-xs text-elka-muted dark:text-elka-darkMuted mb-1">Ставка в час, ₽</label>
+          <input id="rate-hourly" type="number" inputmode="numeric" min="100" step="50" value="700"
+            class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-elka-border dark:border-elka-darkBorder bg-elka-subtle dark:bg-elka-darkSubtle text-base sm:text-sm font-medium tabular-nums focus:outline-none focus:border-elka-pine dark:focus:border-elka-darkPine" />
+        </div>
+        <div>
+          <label for="rate-min" class="block text-xs text-elka-muted dark:text-elka-darkMuted mb-1">Быстрый выезд (до 2 ч), ₽</label>
+          <input id="rate-min" type="number" inputmode="numeric" min="0" step="50" value="1200"
+            class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-elka-border dark:border-elka-darkBorder bg-elka-subtle dark:bg-elka-darkSubtle text-base sm:text-sm font-medium tabular-nums focus:outline-none focus:border-elka-pine dark:focus:border-elka-darkPine" />
+        </div>
+        <div>
+          <label for="rate-fare" class="block text-xs text-elka-muted dark:text-elka-darkMuted mb-1">Цена 1 поездки на транспорте, ₽</label>
+          <input id="rate-fare" type="number" inputmode="numeric" min="0" step="1" value="75"
+            class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-elka-border dark:border-elka-darkBorder bg-elka-subtle dark:bg-elka-darkSubtle text-base sm:text-sm font-medium tabular-nums focus:outline-none focus:border-elka-pine dark:focus:border-elka-darkPine" />
+        </div>
+        <div>
+          <label for="rate-round" class="block text-xs text-elka-muted dark:text-elka-darkMuted mb-1">Округление суммы</label>
+          <select id="rate-round"
+            class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-elka-border dark:border-elka-darkBorder bg-elka-subtle dark:bg-elka-darkSubtle text-base sm:text-sm font-medium focus:outline-none focus:border-elka-pine dark:focus:border-elka-darkPine">
+            <option value="1" selected>Без округления</option>
+            <option value="50">До 50 ₽</option>
+            <option value="100">До 100 ₽</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2 pt-2 border-t border-elka-border dark:border-elka-darkBorder">
+          <label for="sync-url-input" class="block text-xs text-elka-muted dark:text-elka-darkMuted mb-1">Своя ссылка на журнал (необязательно, Google Apps Script)</label>
+          <input id="sync-url-input" type="url" placeholder="Оставьте пустым — используется база сайта"
+            class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-elka-border dark:border-elka-darkBorder bg-elka-subtle dark:bg-elka-darkSubtle text-sm focus:outline-none focus:border-elka-pine dark:focus:border-elka-darkPine" />
+          <p class="text-[11px] text-elka-muted dark:text-elka-darkMuted mt-1">По умолчанию журнал сохраняется прямо в базу сайта на хостинге и виден сразу на всех устройствах.</p>
+        </div>
+        <div class="sm:col-span-2 pt-1">
+          <button id="reset-rates" type="button" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-elka-border dark:border-elka-darkBorder text-xs font-medium text-elka-muted dark:text-elka-darkMuted hover:text-elka-ink dark:hover:text-elka-darkInk hover:bg-elka-subtle dark:hover:bg-elka-darkSubtle transition-colors touch-manipulation">
+            Вернуть 700 ₽/ч и 75 ₽
+          </button>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- Right Column: Clean Shared Summary -->
+  <aside id="summary-card" class="lg:col-span-5 lg:sticky lg:top-6 space-y-3.5 scroll-mt-4">
+    <div class="bg-elka-card dark:bg-elka-darkCard rounded-2xl border border-elka-border dark:border-elka-darkBorder p-5 sm:p-6 shadow-sm">
+      <div class="flex items-center justify-between gap-2 text-xs text-elka-muted dark:text-elka-darkMuted font-semibold">
+        <span>Итог выезда</span>
+        <span id="summary-badge" class="px-2.5 py-0.5 rounded-full bg-elka-pineSoft dark:bg-elka-darkPineSoft text-elka-pine dark:text-elka-darkPine">4,0 ч</span>
+      </div>
+
+      <div class="mt-2 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+        <div id="total-price" class="text-4xl sm:text-5xl font-bold tracking-tight tabular-nums text-elka-ink dark:text-elka-darkInk">
+          3 025 ₽
+        </div>
+        <span id="fare-plus-note" class="text-xs sm:text-sm font-medium text-elka-pine dark:text-elka-darkPine">работа + проезд</span>
+      </div>
+
+      <!-- Compact key metrics -->
+      <div class="mt-4 grid grid-cols-2 gap-3 p-3 rounded-xl bg-elka-subtle dark:bg-elka-darkSubtle border border-elka-border/60 dark:border-elka-darkBorder">
+        <div>
+          <div class="text-[11px] text-elka-muted dark:text-elka-darkMuted">Работа</div>
+          <div id="summary-labor" class="text-base font-bold tabular-nums mt-0.5">2 800 ₽</div>
+        </div>
+        <div>
+          <div class="text-[11px] text-elka-muted dark:text-elka-darkMuted">Проезд (<span id="summary-stops-count">3</span> шт.)</div>
+          <div id="summary-fare" class="text-base font-bold tabular-nums mt-0.5 text-elka-pine dark:text-elka-darkPine">+225 ₽</div>
+        </div>
+      </div>
+
+      <!-- Breakdown -->
+      <dl id="breakdown-list" class="mt-4 pt-4 border-t border-elka-border dark:border-elka-darkBorder space-y-2 text-sm">
+        <!-- populated by JS -->
+      </dl>
+
+      <!-- Compact visual route summary -->
+      <div id="route-summary-box" class="mt-4 pt-4 border-t border-elka-border dark:border-elka-darkBorder">
+        <div class="text-xs font-semibold text-elka-muted dark:text-elka-darkMuted mb-1.5">Маршрут</div>
+        <p id="route-summary-text" class="text-sm leading-relaxed text-elka-ink dark:text-elka-darkInk"></p>
+      </div>
+
+      <!-- Actions -->
+      <div class="mt-5 grid grid-cols-2 gap-2.5">
+        <button id="btn-copy" type="button"
+          class="min-h-[46px] px-4 py-2.5 rounded-xl bg-elka-pine hover:bg-elka-pineHover dark:bg-elka-darkPine dark:text-[#0E1612] dark:hover:opacity-90 active:scale-[0.98] text-white font-semibold text-sm transition flex items-center justify-center gap-2 touch-manipulation">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+            <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+          </svg>
+          Скопировать
+        </button>
+        <button id="btn-save-log" type="button"
+          class="min-h-[46px] px-4 py-2.5 rounded-xl border border-elka-border dark:border-elka-darkBorder bg-elka-card dark:bg-elka-darkCard hover:bg-elka-subtle dark:hover:bg-elka-darkSubtle active:scale-[0.98] font-semibold text-sm transition flex items-center justify-center gap-2 touch-manipulation">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          В журнал
+        </button>
+      </div>
+    </div>
+
+    <p id="storage-hint" class="text-[11px] text-center text-elka-muted dark:text-elka-darkMuted px-2">
+      Журнал сохраняется в общую базу сайта — записи видны сразу на всех устройствах.
+    </p>
+  </aside>
+</main>

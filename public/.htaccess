@@ -1,0 +1,50 @@
+DirectoryIndex index.html
+Options -Indexes
+
+# Запрещаем прямой доступ к резервной папке данных (если хостинг запрещает хранение выше public_html)
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^api/data(?:/|$) - [F,L]
+</IfModule>
+
+# Сжатие для быстрой загрузки на мобильном интернете
+<IfModule mod_brotli.c>
+  AddOutputFilterByType BROTLI_COMPRESS text/html text/plain text/css application/javascript text/javascript application/json application/xml image/svg+xml
+</IfModule>
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript text/javascript application/json application/xml image/svg+xml
+</IfModule>
+
+# Умное кэширование для Astro + PHP API:
+# - HTML и PHP-ответы базы всегда проверяются заново (обновления видны сразу без инкогнито)
+# - Файлы с хэшем в имени (CSS/JS/шрифты из _astro/) кэшируются надолго
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 0 seconds"
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType application/json "access plus 0 seconds"
+  ExpiresByType text/css "access plus 1 day"
+  ExpiresByType application/javascript "access plus 1 day"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 month"
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Robots-Tag "noindex, nofollow, noarchive"
+
+  <FilesMatch "\.(html|htm|php)$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate, max-age=0"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+  </FilesMatch>
+
+  <FilesMatch "\.[A-Za-z0-9_-]{8}\.(css|js|woff2)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+
+  <FilesMatch "\.(svg|png|webp|ico)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+</IfModule>

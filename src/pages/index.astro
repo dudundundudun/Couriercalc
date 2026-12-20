@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import KremlinBackdrop from '../components/KremlinBackdrop.astro';
+import Header from '../components/Header.astro';
+import DaySummary from '../components/DaySummary.astro';
+import CalculatorView from '../components/CalculatorView.astro';
+import LogView from '../components/LogView.astro';
+import GuideView from '../components/GuideView.astro';
+import MobileStickyBar from '../components/MobileStickyBar.astro';
+---
+
+<BaseLayout>
+  <KremlinBackdrop />
+  <div class="relative z-10 max-w-5xl mx-auto px-3.5 sm:px-6 pt-3.5 sm:pt-7 pb-28 lg:pb-10">
+    <Header />
+    <DaySummary />
+    <CalculatorView />
+    <LogView />
+    <GuideView />
+  </div>
+  <MobileStickyBar />
+  <script>
+    import '../scripts/app';
+  </script>
+</BaseLayout>

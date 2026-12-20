@@ -1,0 +1,75 @@
+---
+---
+<header id="festive-header" class="festive-header relative overflow-hidden rounded-2xl sm:rounded-3xl px-4 py-4 sm:px-6 sm:py-5 text-[#FAF8F3] shadow-md border border-[#2C6B52]/40 dark:border-[#396A56]/40">
+  <canvas id="snow-canvas" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true"></canvas>
+
+  <svg class="absolute -top-2 right-16 w-28 h-28 text-[#E8BC6B]/15 pointer-events-none hidden sm:block" viewBox="0 0 120 120" fill="currentColor" aria-hidden="true">
+    <path d="M60 10 L63 26 L79 29 L63 32 L60 48 L57 32 L41 29 L57 26 Z" />
+    <path d="M98 48 L100 56 L108 58 L100 60 L98 68 L96 60 L88 58 L96 56 Z" opacity="0.7" />
+    <circle cx="24" cy="36" r="2.2" opacity="0.6" />
+  </svg>
+
+  <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-3.5">
+    <!-- Row 1 on mobile / narrow windows: Brand + Utility Toggles -->
+    <div class="flex items-center justify-between gap-3 min-w-0 md:flex-1">
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="brand-tree" type="button" aria-label="Запустить салют или снегопад" title="Нажмите: салют ночью / снегопад днём ✨"
+          class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-white/12 hover:bg-white/20 active:scale-95 backdrop-blur-sm flex items-center justify-center shrink-0 text-xl sm:text-2xl shadow-inner border border-white/20 transition cursor-pointer touch-manipulation">
+          🎄
+        </button>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <h1 class="text-base sm:text-xl font-bold tracking-tight leading-tight text-white truncate">Помощник по выездам</h1>
+            <span id="season-badge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#E8BC6B]/20 text-[#F8DFAA] border border-[#E8BC6B]/35 backdrop-blur-sm whitespace-nowrap">
+              Кремлёвская ёлка • 25.12–08.01
+            </span>
+          </div>
+          <p class="hidden lg:block text-sm text-[#D6E6DF] mt-0.5">
+            Общий калькулятор выездов и маршрутов — Кремлёвская ёлка
+          </p>
+        </div>
+      </div>
+
+      <!-- Utility buttons right-aligned on mobile / narrow windows -->
+      <div class="flex md:hidden items-center gap-1.5 shrink-0">
+        <button id="theme-toggle-mobile" type="button" aria-label="Переключить тему" title="Переключить тему"
+          class="w-10 h-10 rounded-xl border border-white/20 bg-white/10 active:bg-white/20 backdrop-blur-sm flex items-center justify-center text-[#FAF8F3] transition-colors touch-manipulation">
+          <svg id="icon-moon-m" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+          </svg>
+          <svg id="icon-sun-m" xmlns="http://www.w3.org/2000/svg" class="hidden" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4" />
+            <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Tabs + Desktop utility buttons -->
+    <div class="flex items-center gap-2 shrink-0">
+      <nav class="grid grid-cols-3 w-full md:w-auto md:inline-flex p-1 rounded-xl bg-black/20 backdrop-blur-sm border border-white/15" aria-label="Разделы">
+        <button id="tab-log" type="button" class="tab-active min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap inline-flex items-center justify-center gap-1.5 touch-manipulation">
+          Журнал
+          <span id="log-count-badge" class="px-1.5 py-0.5 text-[11px] rounded-md bg-black/10 text-current font-semibold">6</span>
+        </button>
+        <button id="tab-calc" type="button" class="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg text-sm font-medium text-[#D6E6DF] hover:text-white transition-colors whitespace-nowrap touch-manipulation">
+          Расчёт
+        </button>
+        <button id="tab-guide" type="button" class="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg text-sm font-medium text-[#D6E6DF] hover:text-white transition-colors whitespace-nowrap touch-manipulation">
+          Памятка
+        </button>
+      </nav>
+
+      <button id="theme-toggle" type="button" aria-label="Переключить тему" title="Переключить тему"
+        class="hidden md:flex w-10 h-10 rounded-xl border border-white/20 bg-white/10 hover:bg-white/20 backdrop-blur-sm items-center justify-center text-[#FAF8F3] transition-colors shrink-0">
+        <svg id="icon-moon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+        </svg>
+        <svg id="icon-sun" xmlns="http://www.w3.org/2000/svg" class="hidden" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="4" />
+          <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
