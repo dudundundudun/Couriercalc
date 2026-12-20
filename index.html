@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Калькулятор выездов курьера</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Помощник по выездам — Кремлёвская ёлка 2026–2027</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -17,24 +17,28 @@
             sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
           },
           colors: {
-            studio: {
-              bg: '#FAF7F2',
+            elka: {
+              bg: '#FAF8F3',
               card: '#FFFFFF',
-              subtle: '#F3EDE3',
-              border: '#E5DDD0',
-              ink: '#1F1B18',
-              muted: '#6E645A',
-              accent: '#C26430',
-              accentHover: '#A85224',
-              accentSoft: '#F9ECE3',
-              darkBg: '#171513',
-              darkCard: '#221E1B',
-              darkSubtle: '#2B2622',
-              darkBorder: '#38312B',
-              darkInk: '#F3EFEA',
-              darkMuted: '#A89F96',
-              darkAccent: '#E0824A',
-              darkAccentSoft: '#35251B',
+              subtle: '#F3EFE6',
+              border: '#E5DEC9',
+              ink: '#1C231F',
+              muted: '#5F6B63',
+              pine: '#1F5C45',
+              pineHover: '#174836',
+              pineSoft: '#E6F2EC',
+              gold: '#B8812D',
+              goldSoft: '#FBF3E2',
+              darkBg: '#121815',
+              darkCard: '#1A221E',
+              darkSubtle: '#222C27',
+              darkBorder: '#2F3D36',
+              darkInk: '#F1EFEA',
+              darkMuted: '#9AA8A0',
+              darkPine: '#46A07C',
+              darkPineSoft: '#1B332A',
+              darkGold: '#E0AE5B',
+              darkGoldSoft: '#302718',
             }
           }
         }
@@ -42,17 +46,23 @@
     };
   </script>
   <style>
+    html {
+      scroll-behavior: smooth;
+    }
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
     }
     input[type="range"] {
-      accent-color: #C26430;
+      accent-color: #1F5C45;
+      height: 28px;
     }
     .dark input[type="range"] {
-      accent-color: #E0824A;
+      accent-color: #46A07C;
     }
-    /* Hide number input spinners cleanly */
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button {
       -webkit-appearance: none;
@@ -61,13 +71,36 @@
     input[type="number"] {
       -moz-appearance: textfield;
     }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
     .tab-active {
-      background-color: #1F1B18;
-      color: #FAF7F2;
+      background-color: #FAF8F3;
+      color: #163F30;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
     }
     .dark .tab-active {
-      background-color: #F3EFEA;
-      color: #171513;
+      background-color: #F1EFEA;
+      color: #122920;
+    }
+    .festive-header {
+      background:
+        radial-gradient(circle at 85% 15%, rgba(224, 174, 91, 0.22), transparent 45%),
+        radial-gradient(circle at 12% 90%, rgba(70, 160, 124, 0.28), transparent 50%),
+        linear-gradient(135deg, #163E2F 0%, #1F5641 55%, #15352A 100%);
+    }
+    .dark .festive-header {
+      background:
+        radial-gradient(circle at 85% 15%, rgba(224, 174, 91, 0.16), transparent 45%),
+        radial-gradient(circle at 12% 90%, rgba(70, 160, 124, 0.20), transparent 50%),
+        linear-gradient(135deg, #112B21 0%, #193D2F 55%, #11241D 100%);
+    }
+    .mobile-bar {
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
     }
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(6px); }
@@ -78,88 +111,95 @@
     }
   </style>
 </head>
-<body class="bg-studio-bg text-studio-ink dark:bg-studio-darkBg dark:text-studio-darkInk min-h-screen transition-colors duration-200">
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-    <!-- Header -->
-    <header class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-studio-border dark:border-studio-darkBorder">
-      <div>
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-studio-accentSoft dark:bg-studio-darkAccentSoft text-studio-accent dark:text-studio-darkAccent flex items-center justify-center shrink-0">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m-6 4h6m-6 4h4M5 4h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z" />
-            </svg>
+<body class="bg-elka-bg text-elka-ink dark:bg-elka-darkBg dark:text-elka-darkInk min-h-screen transition-colors duration-200 selection:bg-elka-pineSoft selection:text-elka-pine dark:selection:bg-elka-darkPineSoft dark:selection:text-elka-darkPine">
+  <div class="max-w-5xl mx-auto px-3.5 sm:px-6 pt-3.5 sm:pt-7 pb-28 lg:pb-10">
+    <!-- Festive Snowy Header (compact on mobile) -->
+    <header id="festive-header" class="festive-header relative overflow-hidden rounded-2xl sm:rounded-3xl px-4 py-4 sm:px-6 sm:py-5 text-[#FAF8F3] shadow-md border border-[#2C6B52]/40 dark:border-[#396A56]/40">
+      <canvas id="snow-canvas" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true"></canvas>
+
+      <svg class="absolute -top-2 right-16 w-28 h-28 text-[#E8BC6B]/15 pointer-events-none hidden sm:block" viewBox="0 0 120 120" fill="currentColor" aria-hidden="true">
+        <path d="M60 10 L63 26 L79 29 L63 32 L60 48 L57 32 L41 29 L57 26 Z" />
+        <path d="M98 48 L100 56 L108 58 L100 60 L98 68 L96 60 L88 58 L96 56 Z" opacity="0.7" />
+        <circle cx="24" cy="36" r="2.2" opacity="0.6" />
+      </svg>
+
+      <div class="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">
+        <!-- Row 1 on mobile: Brand + Utility Toggles -->
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-white/12 backdrop-blur-sm flex items-center justify-center shrink-0 text-xl sm:text-2xl shadow-inner border border-white/20" aria-hidden="true">
+              🎄
+            </div>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <h1 class="text-base sm:text-xl font-bold tracking-tight leading-tight text-white truncate">Помощник по выездам</h1>
+                <span id="season-badge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#E8BC6B]/20 text-[#F8DFAA] border border-[#E8BC6B]/35 backdrop-blur-sm whitespace-nowrap">
+                  Кремлёвская ёлка • 25.12–08.01
+                </span>
+              </div>
+              <p class="hidden sm:block text-sm text-[#D6E6DF] mt-0.5">
+                Общий калькулятор выездов и маршрутов — Кремлёвская ёлка
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 class="text-lg sm:text-xl font-bold tracking-tight leading-tight">Калькулятор курьера</h1>
-            <p class="text-xs sm:text-sm text-studio-muted dark:text-studio-darkMuted">Расчёт выезда, транспорта и текста для оплаты</p>
+
+          <!-- Utility buttons right-aligned on mobile row 1 -->
+          <div class="flex sm:hidden items-center gap-1.5 shrink-0">
+            <button id="theme-toggle-mobile" type="button" aria-label="Переключить тему" title="Переключить тему"
+              class="w-10 h-10 rounded-xl border border-white/20 bg-white/10 active:bg-white/20 backdrop-blur-sm flex items-center justify-center text-[#FAF8F3] transition-colors touch-manipulation">
+              <svg id="icon-moon-m" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+              </svg>
+              <svg id="icon-sun-m" xmlns="http://www.w3.org/2000/svg" class="hidden" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="4" />
+                <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+              </svg>
+            </button>
           </div>
         </div>
-      </div>
 
-      <div class="flex items-center gap-2">
-        <!-- Tabs -->
-        <nav class="inline-flex p-1 rounded-xl bg-studio-subtle dark:bg-studio-darkSubtle border border-studio-border dark:border-studio-darkBorder" aria-label="Разделы">
-          <button id="tab-calc" type="button" class="tab-active px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap">
-            Расчёт
-          </button>
-          <button id="tab-log" type="button" class="px-3.5 py-1.5 rounded-lg text-sm font-medium text-studio-muted dark:text-studio-darkMuted hover:text-studio-ink dark:hover:text-studio-darkInk transition-colors whitespace-nowrap inline-flex items-center gap-1.5">
-            Журнал
-            <span id="log-count-badge" class="px-1.5 py-0.5 text-[11px] rounded-md bg-studio-border/70 dark:bg-studio-darkBorder text-studio-ink dark:text-studio-darkInk font-semibold">4</span>
-          </button>
-        </nav>
+        <!-- Tabs + Desktop utility buttons -->
+        <div class="flex items-center gap-2">
+          <nav class="grid grid-cols-3 w-full sm:w-auto sm:inline-flex p-1 rounded-xl bg-black/20 backdrop-blur-sm border border-white/15" aria-label="Разделы">
+            <button id="tab-calc" type="button" class="tab-active min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap touch-manipulation">
+              Расчёт
+            </button>
+            <button id="tab-log" type="button" class="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg text-sm font-medium text-[#D6E6DF] hover:text-white transition-colors whitespace-nowrap inline-flex items-center justify-center gap-1.5 touch-manipulation">
+              Журнал
+              <span id="log-count-badge" class="px-1.5 py-0.5 text-[11px] rounded-md bg-white/20 text-current font-semibold">4</span>
+            </button>
+            <button id="tab-guide" type="button" class="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg text-sm font-medium text-[#D6E6DF] hover:text-white transition-colors whitespace-nowrap touch-manipulation">
+              Памятка
+            </button>
+          </nav>
 
-        <!-- Theme toggle -->
-        <button id="theme-toggle" type="button" aria-label="Переключить тему" title="Переключить тему"
-          class="w-10 h-10 rounded-xl border border-studio-border dark:border-studio-darkBorder bg-studio-card dark:bg-studio-darkCard flex items-center justify-center text-studio-muted dark:text-studio-darkMuted hover:text-studio-ink dark:hover:text-studio-darkInk transition-colors">
-          <svg id="icon-moon" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
-          </svg>
-          <svg id="icon-sun" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 hidden" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="4" />
-            <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
-          </svg>
-        </button>
+          <button id="theme-toggle" type="button" aria-label="Переключить тему" title="Переключить тему"
+            class="hidden sm:flex w-10 h-10 rounded-xl border border-white/20 bg-white/10 hover:bg-white/20 backdrop-blur-sm items-center justify-center text-[#FAF8F3] transition-colors shrink-0">
+            <svg id="icon-moon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+            </svg>
+            <svg id="icon-sun" xmlns="http://www.w3.org/2000/svg" class="hidden" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="4" />
+              <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+            </svg>
+          </button>
+        </div>
       </div>
     </header>
 
-    <!-- View: Calculator -->
-    <main id="view-calc" class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <!-- View 1: Calculator -->
+    <main id="view-calc" class="mt-4 sm:mt-6 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
       <!-- Left Column: Inputs -->
-      <section class="lg:col-span-7 space-y-5">
-        <!-- Quick presets -->
-        <div class="bg-studio-card dark:bg-studio-darkCard rounded-2xl border border-studio-border dark:border-studio-darkBorder p-5">
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <h2 class="text-sm font-semibold">Быстрый выбор сценария</h2>
-            <span class="text-xs text-studio-muted dark:text-studio-darkMuted">подставит часы и проезд</span>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" data-preset="short" class="preset-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border border-studio-border dark:border-studio-darkBorder bg-studio-subtle dark:bg-studio-darkSubtle hover:border-studio-accent dark:hover:border-studio-darkAccent transition-colors">
-              Короткая (1,5 ч)
-            </button>
-            <button type="button" data-preset="standard" class="preset-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border border-studio-border dark:border-studio-darkBorder bg-studio-subtle dark:bg-studio-darkSubtle hover:border-studio-accent dark:hover:border-studio-darkAccent transition-colors">
-              Стандарт (2,5 ч)
-            </button>
-            <button type="button" data-preset="halfday" class="preset-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border border-studio-border dark:border-studio-darkBorder bg-studio-subtle dark:bg-studio-darkSubtle hover:border-studio-accent dark:hover:border-studio-darkAccent transition-colors">
-              Полдня (4 ч)
-            </button>
-            <button type="button" data-preset="polina" class="preset-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border border-studio-border dark:border-studio-darkBorder bg-studio-subtle dark:bg-studio-darkSubtle hover:border-studio-accent dark:hover:border-studio-darkAccent transition-colors">
-              Вечер 17–22 (5 ч)
-            </button>
-            <button type="button" data-preset="fullday" class="preset-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border border-studio-border dark:border-studio-darkBorder bg-studio-subtle dark:bg-studio-darkSubtle hover:border-studio-accent dark:hover:border-studio-darkAccent transition-colors">
-              Полный день (7 ч)
-            </button>
-          </div>
-        </div>
-
-        <!-- Time block -->
-        <div class="bg-studio-card dark:bg-studio-darkCard rounded-2xl border border-studio-border dark:border-studio-darkBorder p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
+      <section class="lg:col-span-7 space-y-4 sm:space-y-5">
+        <!-- Time block (moved above route for faster primary flow on mobile) -->
+        <div class="bg-elka-card dark:bg-elka-darkCard rounded-2xl border border-elka-border dark:border-elka-darkBorder p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
             <h2 class="text-sm font-semibold">Время работы</h2>
-            <div class="inline-flex p-0.5 rounded-lg bg-studio-subtle dark:bg-studio-darkSubtle border border-studio-border dark:border-studio-darkBorder text-xs">
-              <button id="mode-hours" type="button" class="px-2.5 py-1 rounded-md font-medium bg-studio-card dark:bg-studio-darkCard shadow-sm text-studio-ink dark:text-studio-darkInk">
+            <div class="inline-flex p-0.5 rounded-xl bg-elka-subtle dark:bg-elka-darkSubtle border border-elka-border dark:border-elka-darkBorder text-xs">
+              <button id="mode-hours" type="button" class="min-h-[34px] px-3 py-1 rounded-lg font-medium bg-elka-card dark:bg-elka-darkCard shadow-sm text-elka-ink dark:text-elka-darkInk touch-manipulation">
                 Часы
               </button>
-              <button id="mode-range" type="button" class="px-2.5 py-1 rounded-md font-medium text-studio-muted dark:text-studio-darkMuted">
+              <button id="mode-range" type="button" class="min-h-[34px] px-3 py-1 rounded-lg font-medium text-elka-muted dark:text-elka-darkMuted touch-manipulation">
                 С — до
               </button>
             </div>
@@ -167,16 +207,16 @@
 
           <!-- Hours input mode -->
           <div id="hours-panel" class="space-y-3">
-            <div class="flex items-center justify-between">
-              <label for="hours-slider" class="text-xs sm:text-sm text-studio-muted dark:text-studio-darkMuted">Продолжительность выезда</label>
-              <div class="flex items-center gap-1.5">
-                <button id="hours-dec" type="button" aria-label="Уменьшить время" class="w-8 h-8 rounded-lg border border-studio-border dark:border-studio-darkBorder bg-studio-subtle dark:bg-studio-darkSubtle hover:border-studio-accent font-semibold">−</button>
-                <span id="hours-display" class="min-w-[4.5rem] text-center text-base font-bold tabular-nums">5,0 ч</span>
-                <button id="hours-inc" type="button" aria-label="Увеличить время" class="w-8 h-8 rounded-lg border border-studio-border dark:border-studio-darkBorder bg-studio-subtle dark:bg-studio-darkSubtle hover:border-studio-accent font-semibold">+</button>
+            <div class="flex items-center justify-between gap-2">
+              <label for="hours-slider" class="text-xs sm:text-sm text-elka-muted dark:text-elka-darkMuted">Длительность выезда</label>
+              <div class="flex items-center gap-2">
+                <button id="hours-dec" type="button" aria-label="Уменьшить время на 30 минут" class="w-11 h-11 rounded-xl border border-elka-border dark:border-elka-darkBorder bg-elka-subtle dark:bg-elka-darkSubtle active:scale-95 hover:border-elka-pine font-bold text-lg touch-manipulation">−</button>
+                <span id="hours-display" class="min-w-[4.5rem] text-center text-lg font-bold tabular-nums">4,0 ч</span>
+                <button id="hours-inc" type="button" aria-label="Увеличить время на 30 минут" class="w-11 h-11 rounded-xl border border-elka-border dark:border-elka-darkBorder bg-elka-subtle dark:bg-elka-darkSubtle active:scale-95 hover:border-elka-pine font-bold text-lg touch-manipulation">+</button>
               </div>
             </div>
-            <input id="hours-slider" type="range" min="0.5" max="12" step="0.5" value="5" class="w-full cursor-pointer" />
-            <div class="flex justify-between text-[11px] text-studio-muted dark:text-studio-darkMuted tabular-nums">
+            <input id="hours-slider" type="range" min="0.5" max="12" step="0.5" value="4" class="w-full cursor-pointer" />
+            <div class="flex justify-between text-[11px] text-elka-muted dark:text-elka-darkMuted tabular-nums">
               <span>0,5 ч</span>
               <span>3 ч</span>
               <span>6 ч</span>
@@ -186,175 +226,151 @@
           </div>
 
           <!-- Range input mode -->
-          <div id="range-panel" class="hidden grid grid-cols-2 gap-3">
-            <div>
-              <label for="time-start" class="block text-xs text-studio-muted dark:text-studio-darkMuted mb-1">Начало</label>
-              <input id="time-start" type="time" value="17:00"
-                class="w-full px-3 py-2 rounded-xl border border-studio-border dark:border-studio-darkBorder bg-studio-subtle dark:bg-studio-darkSubtle text-sm font-medium focus:outline-none focus:border-studio-accent dark:focus:border-studio-darkAccent" />
+          <div id="range-panel" class="hidden space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="time-start" class="block text-xs text-elka-muted dark:text-elka-darkMuted mb-1">Начало</label>
+                <input id="time-start" type="time" value="13:00"
+                  class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-elka-border dark:border-elka-darkBorder bg-elka-subtle dark:bg-elka-darkSubtle text-base sm:text-sm font-medium focus:outline-none focus:border-elka-pine dark:focus:border-elka-darkPine" />
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label for="time-end" class="text-xs text-elka-muted dark:text-elka-darkMuted">Окончание</label>
+                  <button id="btn-end-now" type="button" class="text-xs font-semibold text-elka-pine dark:text-elka-darkPine hover:underline touch-manipulation">
+                    Сейчас
+                  </button>
+                </div>
+                <input id="time-end" type="time" value="17:00"
+                  class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-elka-border dark:border-elka-darkBorder bg-elka-subtle dark:bg-elka-darkSubtle text-base sm:text-sm font-medium focus:outline-none focus:border-elka-pine dark:focus:border-elka-darkPine" />
+              </div>
             </div>
-            <div>
-              <label for="time-end" class="block text-xs text-studio-muted dark:text-studio-darkMuted mb-1">Окончание</label>
-              <input id="time-end" type="time" value="22:00"
-                class="w-full px-3 py-2 rounded-xl border border-studio-border dark:border-studio-darkBorder bg-studio-subtle dark:bg-studio-darkSubtle text-sm font-medium focus:outline-none focus:border-studio-accent dark:focus:border-studio-darkAccent" />
-            </div>
-            <div class="col-span-2 flex items-center justify-between text-xs text-studio-muted dark:text-studio-darkMuted pt-1">
-              <span>Автоматический подсчёт (с округлением до 30 мин)</span>
-              <span id="range-result" class="font-semibold text-studio-ink dark:text-studio-darkInk tabular-nums">5,0 ч</span>
+            <div class="flex items-center justify-between text-xs text-elka-muted dark:text-elka-darkMuted">
+              <span>Округление до 30 минут</span>
+              <span id="range-result" class="font-semibold text-elka-ink dark:text-elka-darkInk tabular-nums">4,0 ч</span>
             </div>
           </div>
 
-          <!-- Optional modifiers -->
-          <div class="pt-3 border-t border-studio-border dark:border-studio-darkBorder flex flex-wrap gap-3">
-            <label class="inline-flex items-center gap-2 text-xs sm:text-sm cursor-pointer select-none">
-              <input id="mod-evening" type="checkbox" class="w-4 h-4 rounded accent-[#C26430] dark:accent-[#E0824A]" />
-              <span>Вечер / срочность / выходной <span id="mod-evening-label" class="text-studio-muted dark:text-studio-darkMuted">(+15%)</span></span>
-            </label>
-            <label class="inline-flex items-center gap-2 text-xs sm:text-sm cursor-pointer select-none">
-              <input id="mod-taxi" type="checkbox" checked class="w-4 h-4 rounded accent-[#C26430] dark:accent-[#E0824A]" />
-              <span>Такси под габарит отдельно</span>
-            </label>
-          </div>
         </div>
 
-        <!-- Transport & extras -->
-        <div class="bg-studio-card dark:bg-studio-darkCard rounded-2xl border border-studio-border dark:border-studio-darkBorder p-5 space-y-4">
-          <h2 class="text-sm font-semibold">Городской транспорт и расходы</h2>
-
-          <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Today's Trips (dynamic list with Moscow autocomplete) -->
+        <div class="bg-elka-card dark:bg-elka-darkCard rounded-2xl border border-elka-border dark:border-elka-darkBorder p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
             <div>
-              <div class="text-sm font-medium">Поездки на метро / автобусе</div>
-              <div class="text-xs text-studio-muted dark:text-studio-darkMuted">по <span id="fare-inline">75</span> ₽ за поездку = <span id="rides-cost-inline" class="font-semibold text-studio-ink dark:text-studio-darkInk tabular-nums">300 ₽</span></div>
+              <h2 class="text-sm font-semibold">Поездки сегодня</h2>
+              <span id="geo-status" class="text-[11px] text-elka-muted dark:text-elka-darkMuted">Автоподсказки метро и улиц Москвы</span>
             </div>
-            <div class="flex items-center gap-2">
-              <button id="rides-dec" type="button" aria-label="Меньше поездок" class="w-9 h-9 rounded-xl border border-studio-border dark:border-studio-darkBorder bg-studio-subtle dark:bg-studio-darkSubtle hover:border-studio-accent font-bold text-base">−</button>
-              <span id="rides-display" class="min-w-[2.25rem] text-center text-base font-bold tabular-nums">4</span>
-              <button id="rides-inc" type="button" aria-label="Больше поездок" class="w-9 h-9 rounded-xl border border-studio-border dark:border-studio-darkBorder bg-studio-subtle dark:bg-studio-darkSubtle hover:border-studio-accent font-bold text-base">+</button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-            <button id="transport-separate" type="button" class="px-3 py-2.5 rounded-xl border text-left text-xs sm:text-sm transition-colors">
-              <div class="font-semibold">Проезд отдельно</div>
-              <div class="text-[11px] opacity-80">добавить к сумме оплаты</div>
-            </button>
-            <button id="transport-included" type="button" class="px-3 py-2.5 rounded-xl border text-left text-xs sm:text-sm transition-colors">
-              <div class="font-semibold">Проезд за мой счёт</div>
-              <div class="text-[11px] opacity-80">вычесть из чистой ставки</div>
+            <button id="trips-clear" type="button"
+              class="min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-medium text-elka-muted dark:text-elka-darkMuted hover:text-elka-ink dark:hover:text-elka-darkInk transition-colors touch-manipulation">
+              Очистить
             </button>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-studio-border dark:border-studio-darkBorder">
-            <div>
-              <label for="extra-cost" class="block text-xs text-studio-muted dark:text-studio-darkMuted mb-1">Доп. расходы (пакеты, парковка), ₽</label>
-              <input id="extra-cost" type="number" min="0" step="50" value="0"
-                class="w-full px-3 py-2 rounded-xl border border-studio-border dark:border-studio-darkBorder bg-studio-subtle dark:bg-studio-darkSubtle text-sm font-medium tabular-nums focus:outline-none focus:border-studio-accent dark:focus:border-studio-darkAccent" />
-            </div>
-            <div>
-              <label for="trip-note" class="block text-xs text-studio-muted dark:text-studio-darkMuted mb-1">Маршрут / комментарий</label>
-              <input id="trip-note" type="text" placeholder="напр. Полина → стадион → Европейский"
-                class="w-full px-3 py-2 rounded-xl border border-studio-border dark:border-studio-darkBorder bg-studio-subtle dark:bg-studio-darkSubtle text-sm focus:outline-none focus:border-studio-accent dark:focus:border-studio-darkAccent" />
-            </div>
+          <div id="trips-list" class="space-y-2.5">
+            <!-- Dynamic trip rows rendered by JS -->
           </div>
+
+          <button id="btn-add-trip" type="button"
+            class="w-full min-h-[44px] px-4 py-2 rounded-xl border border-dashed border-elka-pine/45 dark:border-elka-darkPine/50 bg-elka-pineSoft/40 dark:bg-elka-darkPineSoft/40 hover:bg-elka-pineSoft/75 dark:hover:bg-elka-darkPineSoft/70 text-elka-pine dark:text-elka-darkPine font-semibold text-sm transition-colors flex items-center justify-center gap-1.5 touch-manipulation">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            Добавить поездку
+          </button>
         </div>
 
         <!-- Settings Accordion -->
-        <details class="bg-studio-card dark:bg-studio-darkCard rounded-2xl border border-studio-border dark:border-studio-darkBorder group">
-          <summary class="px-5 py-4 flex items-center justify-between cursor-pointer select-none list-none text-sm font-semibold">
-            <span>Настройки тарифов</span>
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-studio-muted dark:text-studio-darkMuted transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <details class="bg-elka-card dark:bg-elka-darkCard rounded-2xl border border-elka-border dark:border-elka-darkBorder group">
+          <summary class="px-4 sm:px-5 py-4 min-h-[52px] flex items-center justify-between cursor-pointer select-none list-none text-sm font-semibold touch-manipulation">
+            <span>Настройки ставок</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-elka-muted dark:text-elka-darkMuted transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
             </svg>
           </summary>
-          <div class="px-5 pb-5 pt-1 border-t border-studio-border dark:border-studio-darkBorder grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="px-4 sm:px-5 pb-5 pt-2 border-t border-elka-border dark:border-elka-darkBorder grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label for="rate-hourly" class="block text-xs text-studio-muted dark:text-studio-darkMuted mb-1">Ставка в час, ₽</label>
-              <input id="rate-hourly" type="number" min="100" step="50" value="700"
-                class="w-full px-3 py-2 rounded-xl border border-studio-border dark:border-studio-darkBorder bg-studio-subtle dark:bg-studio-darkSubtle text-sm font-medium tabular-nums focus:outline-none focus:border-studio-accent dark:focus:border-studio-darkAccent" />
+              <label for="rate-hourly" class="block text-xs text-elka-muted dark:text-elka-darkMuted mb-1">Ставка в час, ₽</label>
+              <input id="rate-hourly" type="number" inputmode="numeric" min="100" step="50" value="700"
+                class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-elka-border dark:border-elka-darkBorder bg-elka-subtle dark:bg-elka-darkSubtle text-base sm:text-sm font-medium tabular-nums focus:outline-none focus:border-elka-pine dark:focus:border-elka-darkPine" />
             </div>
             <div>
-              <label for="rate-min" class="block text-xs text-studio-muted dark:text-studio-darkMuted mb-1">Минималка за выезд (до 2 ч), ₽</label>
-              <input id="rate-min" type="number" min="0" step="50" value="1200"
-                class="w-full px-3 py-2 rounded-xl border border-studio-border dark:border-studio-darkBorder bg-studio-subtle dark:bg-studio-darkSubtle text-sm font-medium tabular-nums focus:outline-none focus:border-studio-accent dark:focus:border-studio-darkAccent" />
+              <label for="rate-min" class="block text-xs text-elka-muted dark:text-elka-darkMuted mb-1">Быстрый выезд (до 2 ч), ₽</label>
+              <input id="rate-min" type="number" inputmode="numeric" min="0" step="50" value="1200"
+                class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-elka-border dark:border-elka-darkBorder bg-elka-subtle dark:bg-elka-darkSubtle text-base sm:text-sm font-medium tabular-nums focus:outline-none focus:border-elka-pine dark:focus:border-elka-darkPine" />
             </div>
             <div>
-              <label for="rate-fare" class="block text-xs text-studio-muted dark:text-studio-darkMuted mb-1">Цена 1 поездки (транспорт), ₽</label>
-              <input id="rate-fare" type="number" min="0" step="1" value="75"
-                class="w-full px-3 py-2 rounded-xl border border-studio-border dark:border-studio-darkBorder bg-studio-subtle dark:bg-studio-darkSubtle text-sm font-medium tabular-nums focus:outline-none focus:border-studio-accent dark:focus:border-studio-darkAccent" />
+              <label for="rate-fare" class="block text-xs text-elka-muted dark:text-elka-darkMuted mb-1">Цена 1 поездки на транспорте, ₽</label>
+              <input id="rate-fare" type="number" inputmode="numeric" min="0" step="1" value="75"
+                class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-elka-border dark:border-elka-darkBorder bg-elka-subtle dark:bg-elka-darkSubtle text-base sm:text-sm font-medium tabular-nums focus:outline-none focus:border-elka-pine dark:focus:border-elka-darkPine" />
             </div>
             <div>
-              <label for="rate-round" class="block text-xs text-studio-muted dark:text-studio-darkMuted mb-1">Округление итога</label>
+              <label for="rate-round" class="block text-xs text-elka-muted dark:text-elka-darkMuted mb-1">Округление суммы</label>
               <select id="rate-round"
-                class="w-full px-3 py-2 rounded-xl border border-studio-border dark:border-studio-darkBorder bg-studio-subtle dark:bg-studio-darkSubtle text-sm font-medium focus:outline-none focus:border-studio-accent dark:focus:border-studio-darkAccent">
-                <option value="1">Без округления</option>
-                <option value="50" selected>До 50 ₽</option>
+                class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-elka-border dark:border-elka-darkBorder bg-elka-subtle dark:bg-elka-darkSubtle text-base sm:text-sm font-medium focus:outline-none focus:border-elka-pine dark:focus:border-elka-darkPine">
+                <option value="1" selected>Без округления</option>
+                <option value="50">До 50 ₽</option>
                 <option value="100">До 100 ₽</option>
               </select>
             </div>
-            <div>
-              <label for="rate-bonus" class="block text-xs text-studio-muted dark:text-studio-darkMuted mb-1">Надбавка вечер/срочность, %</label>
-              <input id="rate-bonus" type="number" min="0" max="100" step="5" value="15"
-                class="w-full px-3 py-2 rounded-xl border border-studio-border dark:border-studio-darkBorder bg-studio-subtle dark:bg-studio-darkSubtle text-sm font-medium tabular-nums focus:outline-none focus:border-studio-accent dark:focus:border-studio-darkAccent" />
-            </div>
-            <div class="flex items-end">
-              <button id="reset-rates" type="button" class="w-full px-3 py-2 rounded-xl border border-studio-border dark:border-studio-darkBorder text-xs font-medium text-studio-muted dark:text-studio-darkMuted hover:text-studio-ink dark:hover:text-studio-darkInk hover:bg-studio-subtle dark:hover:bg-studio-darkSubtle transition-colors">
-                Сбросить к 700 ₽/ч и 75 ₽
+            <div class="sm:col-span-2 pt-1">
+              <button id="reset-rates" type="button" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-elka-border dark:border-elka-darkBorder text-xs font-medium text-elka-muted dark:text-elka-darkMuted hover:text-elka-ink dark:hover:text-elka-darkInk hover:bg-elka-subtle dark:hover:bg-elka-darkSubtle transition-colors touch-manipulation">
+                Вернуть 700 ₽/ч и 75 ₽
               </button>
             </div>
           </div>
         </details>
       </section>
 
-      <!-- Right Column: Live Summary -->
-      <aside class="lg:col-span-5 lg:sticky lg:top-6 space-y-4">
-        <div class="bg-studio-card dark:bg-studio-darkCard rounded-2xl border border-studio-border dark:border-studio-darkBorder p-5 sm:p-6 shadow-sm">
-          <div class="flex items-center justify-between gap-2 text-xs text-studio-muted dark:text-studio-darkMuted uppercase tracking-wider font-semibold">
-            <span>К оплате</span>
-            <span id="summary-badge" class="px-2 py-0.5 rounded-full bg-studio-accentSoft dark:bg-studio-darkAccentSoft text-studio-accent dark:text-studio-darkAccent normal-case tracking-normal">5,0 ч</span>
+      <!-- Right Column: Clean Shared Summary -->
+      <aside id="summary-card" class="lg:col-span-5 lg:sticky lg:top-6 space-y-3.5 scroll-mt-4">
+        <div class="bg-elka-card dark:bg-elka-darkCard rounded-2xl border border-elka-border dark:border-elka-darkBorder p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center justify-between gap-2 text-xs text-elka-muted dark:text-elka-darkMuted font-semibold">
+            <span>Итог выезда</span>
+            <span id="summary-badge" class="px-2.5 py-0.5 rounded-full bg-elka-pineSoft dark:bg-elka-darkPineSoft text-elka-pine dark:text-elka-darkPine">4,0 ч</span>
           </div>
 
-          <div id="total-price" class="mt-2 text-4xl sm:text-5xl font-bold tracking-tight tabular-nums text-studio-ink dark:text-studio-darkInk">
-            3 800 ₽
+          <div class="mt-2 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+            <div id="total-price" class="text-4xl sm:text-5xl font-bold tracking-tight tabular-nums text-elka-ink dark:text-elka-darkInk">
+              3 025 ₽
+            </div>
+            <span id="fare-plus-note" class="text-xs sm:text-sm font-medium text-elka-pine dark:text-elka-darkPine">работа + проезд</span>
           </div>
 
-          <!-- Net metrics -->
-          <div class="mt-4 grid grid-cols-2 gap-3 p-3 rounded-xl bg-studio-subtle dark:bg-studio-darkSubtle border border-studio-border/60 dark:border-studio-darkBorder">
+          <!-- Compact key metrics -->
+          <div class="mt-4 grid grid-cols-2 gap-3 p-3 rounded-xl bg-elka-subtle dark:bg-elka-darkSubtle border border-elka-border/60 dark:border-elka-darkBorder">
             <div>
-              <div class="text-[11px] text-studio-muted dark:text-studio-darkMuted">Чистыми за работу</div>
-              <div id="net-total" class="text-base font-bold tabular-nums mt-0.5">3 500 ₽</div>
+              <div class="text-[11px] text-elka-muted dark:text-elka-darkMuted">Работа</div>
+              <div id="summary-labor" class="text-base font-bold tabular-nums mt-0.5">2 800 ₽</div>
             </div>
             <div>
-              <div class="text-[11px] text-studio-muted dark:text-studio-darkMuted">Выходит в час</div>
-              <div id="net-hourly" class="text-base font-bold tabular-nums mt-0.5 text-studio-accent dark:text-studio-darkAccent">700 ₽/ч</div>
+              <div class="text-[11px] text-elka-muted dark:text-elka-darkMuted">Проезд (<span id="summary-stops-count">3</span> шт.)</div>
+              <div id="summary-fare" class="text-base font-bold tabular-nums mt-0.5 text-elka-pine dark:text-elka-darkPine">+225 ₽</div>
             </div>
           </div>
 
           <!-- Breakdown -->
-          <dl id="breakdown-list" class="mt-4 pt-4 border-t border-studio-border dark:border-studio-darkBorder space-y-2 text-sm">
+          <dl id="breakdown-list" class="mt-4 pt-4 border-t border-elka-border dark:border-elka-darkBorder space-y-2 text-sm">
             <!-- populated by JS -->
           </dl>
 
-          <!-- Generated message -->
-          <div class="mt-5 pt-4 border-t border-studio-border dark:border-studio-darkBorder">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-semibold text-studio-muted dark:text-studio-darkMuted">Сообщение для отправки</span>
-              <span id="copy-hint" class="text-[11px] text-studio-accent dark:text-studio-darkAccent font-medium hidden">Скопировано</span>
-            </div>
-            <div id="message-preview" class="p-3 rounded-xl bg-studio-subtle dark:bg-studio-darkSubtle border border-studio-border dark:border-studio-darkBorder text-xs sm:text-sm leading-relaxed whitespace-pre-wrap select-all"></div>
+          <!-- Compact visual route summary -->
+          <div id="route-summary-box" class="mt-4 pt-4 border-t border-elka-border dark:border-elka-darkBorder">
+            <div class="text-xs font-semibold text-elka-muted dark:text-elka-darkMuted mb-1.5">Маршрут</div>
+            <p id="route-summary-text" class="text-sm leading-relaxed text-elka-ink dark:text-elka-darkInk"></p>
           </div>
 
           <!-- Actions -->
-          <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="mt-5 grid grid-cols-2 gap-2.5">
             <button id="btn-copy" type="button"
-              class="px-4 py-2.5 rounded-xl bg-studio-accent hover:bg-studio-accentHover dark:bg-studio-darkAccent dark:hover:opacity-90 text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              class="min-h-[46px] px-4 py-2.5 rounded-xl bg-elka-pine hover:bg-elka-pineHover dark:bg-elka-darkPine dark:text-[#0E1612] dark:hover:opacity-90 active:scale-[0.98] text-white font-semibold text-sm transition flex items-center justify-center gap-2 touch-manipulation">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
                 <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
               </svg>
-              Скопировать текст
+              Скопировать
             </button>
             <button id="btn-save-log" type="button"
-              class="px-4 py-2.5 rounded-xl border border-studio-border dark:border-studio-darkBorder bg-studio-card dark:bg-studio-darkCard hover:bg-studio-subtle dark:hover:bg-studio-darkSubtle font-semibold text-sm transition-colors flex items-center justify-center gap-2">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              class="min-h-[46px] px-4 py-2.5 rounded-xl border border-elka-border dark:border-elka-darkBorder bg-elka-card dark:bg-elka-darkCard hover:bg-elka-subtle dark:hover:bg-elka-darkSubtle active:scale-[0.98] font-semibold text-sm transition flex items-center justify-center gap-2 touch-manipulation">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
               </svg>
               В журнал
@@ -362,74 +378,176 @@
           </div>
         </div>
 
-        <p class="text-[11px] text-center text-studio-muted dark:text-studio-darkMuted px-2">
-          Все настройки и журнал сохраняются локально в браузере.
+        <p class="text-[11px] text-center text-elka-muted dark:text-elka-darkMuted px-2">
+          Настройки и журнал сохраняются локально в браузере на этом устройстве.
         </p>
       </aside>
     </main>
 
-    <!-- View: Log -->
-    <section id="view-log" class="hidden mt-6 space-y-5">
+    <!-- View 2: Log -->
+    <section id="view-log" class="hidden mt-4 sm:mt-6 space-y-4 sm:space-y-5">
       <!-- Stats cards -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="bg-studio-card dark:bg-studio-darkCard rounded-2xl border border-studio-border dark:border-studio-darkBorder p-4">
-          <div class="text-xs text-studio-muted dark:text-studio-darkMuted">Всего выездов</div>
-          <div id="stat-count" class="text-2xl font-bold mt-1 tabular-nums">0</div>
+      <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+        <div class="bg-elka-card dark:bg-elka-darkCard rounded-2xl border border-elka-border dark:border-elka-darkBorder p-3.5 sm:p-4">
+          <div class="text-xs text-elka-muted dark:text-elka-darkMuted">Выездов</div>
+          <div id="stat-count" class="text-lg sm:text-2xl font-bold mt-1 tabular-nums">0</div>
         </div>
-        <div class="bg-studio-card dark:bg-studio-darkCard rounded-2xl border border-studio-border dark:border-studio-darkBorder p-4">
-          <div class="text-xs text-studio-muted dark:text-studio-darkMuted">Получено всего</div>
-          <div id="stat-gross" class="text-2xl font-bold mt-1 tabular-nums">0 ₽</div>
+        <div class="bg-elka-card dark:bg-elka-darkCard rounded-2xl border border-elka-border dark:border-elka-darkBorder p-3.5 sm:p-4">
+          <div class="text-xs text-elka-muted dark:text-elka-darkMuted">Получено</div>
+          <div id="stat-gross" class="text-lg sm:text-2xl font-bold mt-1 tabular-nums">0 ₽</div>
         </div>
-        <div class="bg-studio-card dark:bg-studio-darkCard rounded-2xl border border-studio-border dark:border-studio-darkBorder p-4">
-          <div class="text-xs text-studio-muted dark:text-studio-darkMuted">Чистыми (минус проезд)</div>
-          <div id="stat-net" class="text-2xl font-bold mt-1 tabular-nums text-studio-accent dark:text-studio-darkAccent">0 ₽</div>
-        </div>
-        <div class="bg-studio-card dark:bg-studio-darkCard rounded-2xl border border-studio-border dark:border-studio-darkBorder p-4">
-          <div class="text-xs text-studio-muted dark:text-studio-darkMuted">Средняя ставка</div>
-          <div id="stat-avg-hour" class="text-2xl font-bold mt-1 tabular-nums">—</div>
+        <div class="bg-elka-card dark:bg-elka-darkCard rounded-2xl border border-elka-border dark:border-elka-darkBorder p-3.5 sm:p-4">
+          <div class="text-xs text-elka-muted dark:text-elka-darkMuted">Чистыми</div>
+          <div id="stat-net" class="text-lg sm:text-2xl font-bold mt-1 tabular-nums text-elka-pine dark:text-elka-darkPine">0 ₽</div>
         </div>
       </div>
 
-      <!-- Log Table -->
-      <div class="bg-studio-card dark:bg-studio-darkCard rounded-2xl border border-studio-border dark:border-studio-darkBorder overflow-hidden">
-        <div class="px-5 py-4 border-b border-studio-border dark:border-studio-darkBorder flex flex-wrap items-center justify-between gap-3">
+      <!-- Log Container -->
+      <div class="bg-elka-card dark:bg-elka-darkCard rounded-2xl border border-elka-border dark:border-elka-darkBorder overflow-hidden">
+        <div class="px-4 sm:px-5 py-4 border-b border-elka-border dark:border-elka-darkBorder flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-sm font-semibold">История выездов</h2>
-            <p class="text-xs text-studio-muted dark:text-studio-darkMuted">Предзаполнено по твоей переписке с Кариной — можно редактировать или удалять</p>
+            <h2 class="text-sm font-semibold">История выездов по проекту</h2>
+            <p class="text-xs text-elka-muted dark:text-elka-darkMuted">Заполнено по прошлым выездам — можно дополнять и выгружать</p>
           </div>
           <div class="flex items-center gap-2">
-            <button id="btn-export-csv" type="button" class="px-3 py-1.5 rounded-lg border border-studio-border dark:border-studio-darkBorder text-xs font-medium hover:bg-studio-subtle dark:hover:bg-studio-darkSubtle transition-colors">
+            <button id="btn-export-csv" type="button" class="min-h-[38px] px-3 py-1.5 rounded-xl border border-elka-border dark:border-elka-darkBorder text-xs font-medium hover:bg-elka-subtle dark:hover:bg-elka-darkSubtle transition-colors touch-manipulation">
               Скачать CSV
             </button>
-            <button id="btn-restore-demo" type="button" class="px-3 py-1.5 rounded-lg border border-studio-border dark:border-studio-darkBorder text-xs font-medium text-studio-muted dark:text-studio-darkMuted hover:text-studio-ink dark:hover:text-studio-darkInk hover:bg-studio-subtle dark:hover:bg-studio-darkSubtle transition-colors">
-              Вернуть примеры
+            <button id="btn-restore-demo" type="button" class="min-h-[38px] px-3 py-1.5 rounded-xl border border-elka-border dark:border-elka-darkBorder text-xs font-medium text-elka-muted dark:text-elka-darkMuted hover:text-elka-ink dark:hover:text-elka-darkInk hover:bg-elka-subtle dark:hover:bg-elka-darkSubtle transition-colors touch-manipulation">
+              Вернуть историю
             </button>
           </div>
         </div>
-        <div class="overflow-x-auto">
+
+        <!-- Mobile Cards View (< 640px) -->
+        <div id="log-mobile-cards" class="sm:hidden divide-y divide-elka-border dark:divide-elka-darkBorder">
+          <!-- populated by JS -->
+        </div>
+
+        <!-- Desktop Table View (>= 640px) -->
+        <div class="hidden sm:block overflow-x-auto">
           <table class="w-full text-sm text-left">
-            <thead class="bg-studio-subtle dark:bg-studio-darkSubtle text-xs text-studio-muted dark:text-studio-darkMuted">
+            <thead class="bg-elka-subtle dark:bg-elka-darkSubtle text-xs text-elka-muted dark:text-elka-darkMuted">
               <tr>
                 <th class="px-5 py-3 font-semibold whitespace-nowrap">Дата</th>
                 <th class="px-5 py-3 font-semibold">Маршрут / задача</th>
                 <th class="px-4 py-3 font-semibold whitespace-nowrap text-right">Часы</th>
                 <th class="px-4 py-3 font-semibold whitespace-nowrap text-right">Проезд</th>
                 <th class="px-4 py-3 font-semibold whitespace-nowrap text-right">Итого</th>
-                <th class="px-4 py-3 font-semibold whitespace-nowrap text-right">Чистыми/ч</th>
                 <th class="px-4 py-3 font-semibold text-right"></th>
               </tr>
             </thead>
-            <tbody id="log-tbody" class="divide-y divide-studio-border dark:divide-studio-darkBorder">
+            <tbody id="log-tbody" class="divide-y divide-elka-border dark:divide-elka-darkBorder">
               <!-- populated by JS -->
             </tbody>
           </table>
         </div>
       </div>
     </section>
+
+    <!-- View 3: Friendly Guide & Project Info -->
+    <section id="view-guide" class="hidden mt-4 sm:mt-6 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+      <div class="lg:col-span-7 bg-elka-card dark:bg-elka-darkCard rounded-2xl border border-elka-border dark:border-elka-darkBorder p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base font-bold">Как мы считаем выезды</h2>
+          <span class="text-xs px-2.5 py-0.5 rounded-full bg-elka-pineSoft dark:bg-elka-darkPineSoft text-elka-pine dark:text-elka-darkPine font-medium">прозрачно для обоих</span>
+        </div>
+        <p class="text-sm text-elka-muted dark:text-elka-darkMuted leading-relaxed">
+          Общая памятка по выездам на подготовку Кремлёвской ёлки — чтобы в любой момент можно было быстро прикинуть или сверить расчёт по одним понятным правилам.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div class="p-4 rounded-xl bg-elka-subtle dark:bg-elka-darkSubtle border border-elka-border/60 dark:border-elka-darkBorder">
+            <div class="text-xs text-elka-muted dark:text-elka-darkMuted">Быстрая доставка (до 2 ч)</div>
+            <div id="guide-min" class="text-xl font-bold mt-1 tabular-nums">1 200 ₽</div>
+            <div class="text-xs text-elka-muted dark:text-elka-darkMuted mt-1">Одна короткая точка без долгого ожидания</div>
+          </div>
+          <div class="p-4 rounded-xl bg-elka-subtle dark:bg-elka-darkSubtle border border-elka-border/60 dark:border-elka-darkBorder">
+            <div class="text-xs text-elka-muted dark:text-elka-darkMuted">Дальше — почасовка</div>
+            <div id="guide-hourly" class="text-xl font-bold mt-1 tabular-nums text-elka-pine dark:text-elka-darkPine">700 ₽ / час</div>
+            <div class="text-xs text-elka-muted dark:text-elka-darkMuted mt-1">С округлением времени до 30 минут</div>
+          </div>
+          <div class="p-4 rounded-xl bg-elka-subtle dark:bg-elka-darkSubtle border border-elka-border/60 dark:border-elka-darkBorder">
+            <div class="text-xs text-elka-muted dark:text-elka-darkMuted">Городской транспорт</div>
+            <div id="guide-fare" class="text-xl font-bold mt-1 tabular-nums">75 ₽ / поездка</div>
+            <div class="text-xs text-elka-muted dark:text-elka-darkMuted mt-1">По факту поездок на метро и автобусе</div>
+          </div>
+          <div class="p-4 rounded-xl bg-elka-subtle dark:bg-elka-darkSubtle border border-elka-border/60 dark:border-elka-darkBorder">
+            <div class="text-xs text-elka-muted dark:text-elka-darkMuted">Крупный груз и рулоны</div>
+            <div class="text-xl font-bold mt-1">Такси отдельно</div>
+          </div>
+        </div>
+
+
+      </div>
+
+      <div class="lg:col-span-5 bg-elka-card dark:bg-elka-darkCard rounded-2xl border border-elka-border dark:border-elka-darkBorder p-4 sm:p-6 space-y-4">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl" aria-hidden="true">✨</span>
+          <div>
+            <h2 class="text-base font-bold">Кремлёвская ёлка 2026–2027</h2>
+            <p class="text-xs text-elka-muted dark:text-elka-darkMuted">Государственный Кремлёвский Дворец</p>
+          </div>
+        </div>
+
+        <p class="text-sm text-elka-muted dark:text-elka-darkMuted leading-relaxed">
+          Главное новогоднее представление страны в Большом зале Кремлёвского дворца. В сезоне 2026–2027 показывают премьеру <strong class="text-elka-ink dark:text-elka-darkInk">«Волшебный сундук сказок»</strong>.
+        </p>
+
+        <dl class="space-y-2.5 text-sm pt-2 border-t border-elka-border dark:border-elka-darkBorder">
+          <div class="flex justify-between gap-3">
+            <dt class="text-elka-muted dark:text-elka-darkMuted">Даты показов</dt>
+            <dd class="font-semibold text-right">25 дек 2026 — 8 янв 2027</dd>
+          </div>
+          <div class="flex justify-between gap-3">
+            <dt class="text-elka-muted dark:text-elka-darkMuted">Основные сеансы</dt>
+            <dd class="font-semibold text-right">10:30, 14:00, 18:00</dd>
+          </div>
+          <div class="flex justify-between gap-3">
+            <dt class="text-elka-muted dark:text-elka-darkMuted">Выходной день</dt>
+            <dd class="font-semibold text-right">1 января (без показов)</dd>
+          </div>
+          <div class="flex justify-between gap-3">
+            <dt class="text-elka-muted dark:text-elka-darkMuted">Ключевые точки</dt>
+            <dd class="font-semibold text-right">Стадион в Сокольниках, Чистые пруды, Кунцевская</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
   </div>
 
-  <!-- Toast -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-xl bg-studio-ink text-studio-bg dark:bg-studio-darkInk dark:text-studio-darkBg text-sm font-medium shadow-lg hidden toast-anim z-50"></div>
+  <!-- Sticky Mobile Action Bar (always under thumb on phones/tablets < 1024px) -->
+  <div id="mobile-sticky-bar" class="mobile-bar lg:hidden fixed bottom-0 inset-x-0 z-40 bg-elka-card/95 dark:bg-elka-darkCard/95 backdrop-blur-md border-t border-elka-border dark:border-elka-darkBorder px-4 pt-3 shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
+      <button id="mobile-jump-summary" type="button" class="text-left min-w-0 py-0.5 touch-manipulation">
+        <div class="flex items-baseline gap-2">
+          <span id="mobile-total-price" class="text-xl font-bold tabular-nums leading-none">3 100 ₽</span>
+          <span id="mobile-hours-badge" class="text-xs font-semibold text-elka-pine dark:text-elka-darkPine tabular-nums">4,0 ч</span>
+        </div>
+        <div id="mobile-net-sub" class="text-[11px] text-elka-muted dark:text-elka-darkMuted mt-1 truncate">Чистыми 2 800 ₽ • 700 ₽/ч ↓</div>
+      </button>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="mobile-btn-save" type="button" aria-label="Сохранить в журнал" title="В журнал"
+          class="w-11 h-11 rounded-xl border border-elka-border dark:border-elka-darkBorder bg-elka-subtle dark:bg-elka-darkSubtle active:scale-95 flex items-center justify-center text-elka-ink dark:text-elka-darkInk transition touch-manipulation">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+        </button>
+        <button id="mobile-btn-copy" type="button"
+          class="min-h-[44px] px-4 rounded-xl bg-elka-pine active:bg-elka-pineHover dark:bg-elka-darkPine dark:text-[#0E1612] active:scale-[0.98] text-white font-semibold text-sm transition flex items-center gap-1.5 touch-manipulation">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+            <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+          </svg>
+          Скопировать
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast (positioned above mobile sticky bar) -->
+  <div id="toast" class="fixed bottom-20 lg:bottom-5 left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-xl bg-elka-ink text-elka-bg dark:bg-elka-darkInk dark:text-elka-darkBg text-sm font-medium shadow-lg hidden toast-anim z-50 whitespace-nowrap"></div>
 
   <script>
     (function () {
@@ -437,17 +555,16 @@
         theme: 'courier_calc_theme_v1',
         rates: 'courier_calc_rates_v1',
         log: 'courier_calc_log_v1',
+        trips: 'courier_calc_trips_v1',
       };
 
       const DEFAULT_RATES = {
         hourly: 700,
         minCallout: 1200,
         fare: 75,
-        roundTo: 50,
-        bonusPct: 15,
+        roundTo: 1,
       };
 
-      // Real records grounded in the user's conversation with Karina
       const SEED_LOG = [
         {
           id: 'seed-1',
@@ -499,15 +616,6 @@
         },
       ];
 
-      const PRESETS = {
-        short: { hours: 1.5, rides: 2, evening: false, note: 'Короткая доставка' },
-        standard: { hours: 2.5, rides: 3, evening: false, note: 'Стандартное поручение (2 точки)' },
-        halfday: { hours: 4.0, rides: 4, evening: false, note: 'Выезд на полдня' },
-        polina: { hours: 5.0, rides: 4, evening: false, note: 'Вечер 17:00–22:00 (несколько точек)' },
-        fullday: { hours: 7.0, rides: 6, evening: false, note: 'Полный день разъездов' },
-      };
-
-      // Safe localStorage wrappers
       function loadJSON(key, fallback) {
         try {
           const raw = localStorage.getItem(key);
@@ -523,17 +631,16 @@
         } catch (e) { /* ignore */ }
       }
 
-      // State
       const state = {
-        timeMode: 'hours', // 'hours' | 'range'
-        hours: 5.0,
-        startTime: '17:00',
-        endTime: '22:00',
-        evening: false,
-        taxiNote: true,
+        activeTab: 'calc',
+        timeMode: 'range',
+        hours: 4.0,
+        startTime: '13:00',
+        endTime: '17:00',
         rides: 4,
         transportSeparate: true,
         extra: 0,
+        trips: loadJSON(STORAGE_KEYS.trips, ['м. Охотный ряд', 'Стадион Братьев Знаменских (Сокольники)', 'ТЦ «Атриум»']),
         note: '',
         rates: Object.assign({}, DEFAULT_RATES, loadJSON(STORAGE_KEYS.rates, {})),
         log: loadJSON(STORAGE_KEYS.log, null),
@@ -543,7 +650,6 @@
         state.log = SEED_LOG.map((item) => Object.assign({}, item));
       }
 
-      // Formatting helpers
       const fmtRub = (n) => Math.round(n).toLocaleString('ru-RU') + ' ₽';
       const fmtHours = (h) => h.toFixed(1).replace('.', ',') + ' ч';
 
@@ -566,7 +672,7 @@
         const [eh, em] = endStr.split(':').map(Number);
         if (Number.isNaN(sh) || Number.isNaN(eh)) return state.hours;
         let diff = (eh * 60 + em) - (sh * 60 + sm);
-        if (diff <= 0) diff += 24 * 60; // across midnight
+        if (diff <= 0) diff += 24 * 60;
         const rounded = Math.max(0.5, Math.round(diff / 30) * 0.5);
         return Math.min(24, rounded);
       }
@@ -580,24 +686,24 @@
         const rawLabor = h * r.hourly;
         const minApplied = rawLabor < r.minCallout;
         const baseLabor = Math.max(r.minCallout, rawLabor);
-        const bonus = state.evening ? (baseLabor * (r.bonusPct / 100)) : 0;
-        const laborWithBonus = baseLabor + bonus;
-        const ridesCost = state.rides * r.fare;
-        const extra = Math.max(0, Number(state.extra) || 0);
+        const laborWithBonus = baseLabor;
+        const tripsCount = (state.trips.length === 1 && !state.trips[0].trim())
+          ? 0
+          : state.trips.length;
+        const ridesCost = tripsCount * r.fare;
+        const extra = 0;
 
-        const rawTotal = laborWithBonus + extra + (state.transportSeparate ? ridesCost : 0);
+        const rawTotal = laborWithBonus + ridesCost;
         const total = roundToStep(rawTotal, r.roundTo);
-        const netTotal = state.transportSeparate
-          ? (total - ridesCost - extra)
-          : (total - ridesCost - extra);
+        const netTotal = baseLabor;
         const netHourly = h > 0 ? netTotal / h : 0;
 
         return {
           hours: h,
+          tripsCount,
           rawLabor,
           minApplied,
           baseLabor,
-          bonus,
           ridesCost,
           extra,
           rawTotal,
@@ -607,39 +713,26 @@
         };
       }
 
-      function buildMessage(calc) {
-        const parts = [];
+      function buildShareSummary(calc) {
+        const now = new Date();
+        const dd = String(now.getDate()).padStart(2, '0');
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const timeText = state.timeMode === 'range'
+          ? `${fmtHours(calc.hours)} (${state.startTime}–${state.endTime})`
+          : fmtHours(calc.hours);
+        const workDesc = calc.minApplied
+          ? `быстрый выезд до 2 ч`
+          : `${fmtHours(calc.hours)} × ${state.rates.hourly} ₽`;
+
+        const lines = [`🎄 Выезд ${dd}.${mm} — ${timeText}`];
         if (state.note.trim()) {
-          parts.push(`За выезд (${state.note.trim()}): ${fmtRub(calc.total)}.`);
-        } else {
-          parts.push(`За сегодняшний выезд (${fmtHours(calc.hours)}): ${fmtRub(calc.total)}.`);
+          lines.push(`Маршрут: ${state.note.trim()}`);
         }
-
-        const details = [];
-        if (calc.minApplied) {
-          details.push(`работа (минималка) ${fmtRub(calc.baseLabor)}`);
-        } else {
-          details.push(`работа ${fmtHours(calc.hours)} × ${state.rates.hourly} ₽`);
-        }
-        if (calc.bonus > 0) {
-          details.push(`вечер/срочность +${state.rates.bonusPct}%`);
-        }
-        if (state.rides > 0 && state.transportSeparate) {
-          details.push(`проезд ${state.rides}×${state.rates.fare} ₽ = ${fmtRub(calc.ridesCost)}`);
-        } else if (state.rides > 0 && !state.transportSeparate) {
-          details.push(`проезд включён`);
-        }
-        if (calc.extra > 0) {
-          details.push(`доп. расходы ${fmtRub(calc.extra)}`);
-        }
-
-        let line2 = details.join(', ');
-        line2 = line2.charAt(0).toUpperCase() + line2.slice(1) + '.';
-        if (state.taxiNote) {
-          line2 += ' Такси для габарита отдельно.';
-        }
-        parts.push(line2);
-        return parts.join('\n');
+        const farePart = calc.tripsCount > 0
+          ? ` + проезд ${calc.tripsCount}×${state.rates.fare} ₽ = ${fmtRub(calc.ridesCost)}`
+          : '';
+        lines.push(`Итого: ${fmtRub(calc.total)} (работа ${fmtRub(calc.baseLabor)}, ${workDesc}${farePart})`);
+        return lines.join('\n');
       }
 
       function renderCalc() {
@@ -648,58 +741,53 @@
         document.getElementById('hours-display').textContent = fmtHours(state.hours);
         document.getElementById('hours-slider').value = String(Math.min(12, Math.max(0.5, state.hours)));
         document.getElementById('range-result').textContent = fmtHours(calc.hours);
-        document.getElementById('mod-evening-label').textContent = `(+${state.rates.bonusPct}%)`;
 
-        document.getElementById('fare-inline').textContent = state.rates.fare;
-        document.getElementById('rides-display').textContent = state.rides;
-        document.getElementById('rides-cost-inline').textContent = fmtRub(calc.ridesCost);
+        document.getElementById('fare-plus-note').textContent = calc.tripsCount > 0
+          ? `с проездом (${calc.tripsCount}×${state.rates.fare} ₽)`
+          : 'без проезда';
+        document.getElementById('guide-min').textContent = fmtRub(state.rates.minCallout);
+        document.getElementById('guide-hourly').textContent = `${state.rates.hourly} ₽ / час`;
+        document.getElementById('guide-fare').textContent = `${state.rates.fare} ₽ / поездка`;
 
-        // Transport mode buttons
-        const btnSep = document.getElementById('transport-separate');
-        const btnInc = document.getElementById('transport-included');
-        const activeClasses = ['border-studio-accent', 'dark:border-studio-darkAccent', 'bg-studio-accentSoft', 'dark:bg-studio-darkAccentSoft', 'text-studio-ink', 'dark:text-studio-darkInk'];
-        const idleClasses = ['border-studio-border', 'dark:border-studio-darkBorder', 'bg-studio-subtle', 'dark:bg-studio-darkSubtle', 'text-studio-muted', 'dark:text-studio-darkMuted'];
+        // Desktop summary & Mobile sticky bar sync
+        const totalStr = fmtRub(calc.total);
+        const hoursStr = fmtHours(calc.hours);
+        const activeStops = state.trips.map((s) => s.trim()).filter(Boolean);
 
-        if (state.transportSeparate) {
-          btnSep.classList.add(...activeClasses);
-          btnSep.classList.remove(...idleClasses);
-          btnInc.classList.add(...idleClasses);
-          btnInc.classList.remove(...activeClasses);
+        document.getElementById('summary-badge').textContent = hoursStr;
+        document.getElementById('total-price').textContent = totalStr;
+        document.getElementById('summary-labor').textContent = fmtRub(calc.baseLabor);
+        document.getElementById('summary-stops-count').textContent = String(calc.tripsCount);
+        document.getElementById('summary-fare').textContent = calc.ridesCost > 0 ? '+' + fmtRub(calc.ridesCost) : '0 ₽';
+
+        const routeBox = document.getElementById('route-summary-box');
+        const routeText = document.getElementById('route-summary-text');
+        if (activeStops.length > 0) {
+          routeBox.classList.remove('hidden');
+          routeText.textContent = activeStops.join(' → ');
         } else {
-          btnInc.classList.add(...activeClasses);
-          btnInc.classList.remove(...idleClasses);
-          btnSep.classList.add(...idleClasses);
-          btnSep.classList.remove(...activeClasses);
+          routeBox.classList.add('hidden');
+          routeText.textContent = '';
         }
 
-        // Totals
-        document.getElementById('summary-badge').textContent = fmtHours(calc.hours);
-        document.getElementById('total-price').textContent = fmtRub(calc.total);
-        document.getElementById('net-total').textContent = fmtRub(calc.netTotal);
-        document.getElementById('net-hourly').textContent = Math.round(calc.netHourly) + ' ₽/ч';
+        document.getElementById('mobile-total-price').textContent = totalStr;
+        document.getElementById('mobile-hours-badge').textContent = hoursStr;
+        document.getElementById('mobile-net-sub').textContent = calc.ridesCost > 0
+          ? `Работа ${fmtRub(calc.baseLabor)} + проезд ${fmtRub(calc.ridesCost)} ↓`
+          : `Работа ${fmtRub(calc.baseLabor)} ↓`;
 
         // Breakdown
         const rows = [];
         rows.push([
           calc.minApplied
-            ? `Работа (минималка до 2 ч)`
-            : `Работа (${fmtHours(calc.hours)} × ${state.rates.hourly} ₽)`,
+            ? `Быстрый выезд (до 2 ч)`
+            : `Работа (${hoursStr} × ${state.rates.hourly} ₽)`,
           fmtRub(calc.baseLabor),
         ]);
-        if (calc.bonus > 0) {
-          rows.push([`Надбавка (+${state.rates.bonusPct}%)`, '+' + fmtRub(calc.bonus)]);
-        }
-        if (state.rides > 0) {
-          rows.push([
-            state.transportSeparate
-              ? `Проезд (${state.rides} × ${state.rates.fare} ₽)`
-              : `Проезд (${state.rides} × ${state.rates.fare} ₽, за свой счёт)`,
-            state.transportSeparate ? '+' + fmtRub(calc.ridesCost) : '−' + fmtRub(calc.ridesCost) + ' из чистых',
-          ]);
-        }
-        if (calc.extra > 0) {
-          rows.push(['Доп. расходы', '+' + fmtRub(calc.extra)]);
-        }
+        rows.push([
+          `Проезд (${calc.tripsCount} × ${state.rates.fare} ₽)`,
+          calc.ridesCost > 0 ? '+' + fmtRub(calc.ridesCost) : '0 ₽',
+        ]);
         if (calc.total !== Math.round(calc.rawTotal)) {
           const diff = calc.total - Math.round(calc.rawTotal);
           rows.push([
@@ -711,44 +799,46 @@
         const list = document.getElementById('breakdown-list');
         list.innerHTML = rows.map(([label, val]) => `
           <div class="flex items-baseline justify-between gap-3">
-            <dt class="text-studio-muted dark:text-studio-darkMuted">${label}</dt>
+            <dt class="text-elka-muted dark:text-elka-darkMuted">${label}</dt>
             <dd class="font-semibold tabular-nums text-right whitespace-nowrap">${val}</dd>
           </div>
         `).join('');
 
-        // Message preview
-        document.getElementById('message-preview').textContent = buildMessage(calc);
       }
 
       function renderLog() {
         document.getElementById('log-count-badge').textContent = state.log.length;
 
         const tbody = document.getElementById('log-tbody');
+        const mobileCards = document.getElementById('log-mobile-cards');
+
         if (state.log.length === 0) {
           tbody.innerHTML = `
             <tr>
-              <td colspan="7" class="px-5 py-8 text-center text-sm text-studio-muted dark:text-studio-darkMuted">
-                Журнал пока пуст. Сохрани первый расчёт на вкладке «Расчёт».
+              <td colspan="6" class="px-5 py-8 text-center text-sm text-elka-muted dark:text-elka-darkMuted">
+                Журнал пока пуст. Сохрани расчёт на вкладке «Расчёт».
               </td>
             </tr>`;
+          mobileCards.innerHTML = `
+            <div class="p-6 text-center text-sm text-elka-muted dark:text-elka-darkMuted">
+              Журнал пока пуст. Сохрани расчёт на вкладке «Расчёт».
+            </div>`;
         } else {
           tbody.innerHTML = state.log.map((row) => {
             const fareSum = (row.rides || 0) * (row.fare ?? 75);
-            const perHour = row.hours > 0 ? Math.round((row.netTotal ?? row.total) / row.hours) : 0;
             const fareText = row.rides > 0
               ? `${fareSum} ₽${row.transportSeparate ? ' (+)' : ''}`
               : (row.extra > 0 ? `${row.extra} ₽` : '—');
             return `
-              <tr class="hover:bg-studio-subtle/60 dark:hover:bg-studio-darkSubtle/60 transition-colors">
-                <td class="px-5 py-3 tabular-nums text-studio-muted dark:text-studio-darkMuted whitespace-nowrap">${row.date}</td>
+              <tr class="hover:bg-elka-subtle/60 dark:hover:bg-elka-darkSubtle/60 transition-colors">
+                <td class="px-5 py-3 tabular-nums text-elka-muted dark:text-elka-darkMuted whitespace-nowrap">${row.date}</td>
                 <td class="px-5 py-3">${escapeHtml(row.note || 'Выезд')}</td>
                 <td class="px-4 py-3 tabular-nums text-right whitespace-nowrap">${fmtHours(Number(row.hours) || 0)}</td>
-                <td class="px-4 py-3 tabular-nums text-right whitespace-nowrap text-studio-muted dark:text-studio-darkMuted">${fareText}</td>
+                <td class="px-4 py-3 tabular-nums text-right whitespace-nowrap text-elka-muted dark:text-elka-darkMuted">${fareText}</td>
                 <td class="px-4 py-3 tabular-nums text-right font-semibold whitespace-nowrap">${fmtRub(row.total)}</td>
-                <td class="px-4 py-3 tabular-nums text-right text-studio-accent dark:text-studio-darkAccent font-medium whitespace-nowrap">${perHour ? perHour + ' ₽/ч' : '—'}</td>
                 <td class="px-4 py-3 text-right">
                   <button type="button" data-del="${row.id}" title="Удалить запись" aria-label="Удалить запись"
-                    class="text-studio-muted dark:text-studio-darkMuted hover:text-red-600 dark:hover:text-red-400 p-1 rounded-lg transition-colors">
+                    class="text-elka-muted dark:text-elka-darkMuted hover:text-red-600 dark:hover:text-red-400 p-2 rounded-lg transition-colors">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                     </svg>
@@ -756,18 +846,43 @@
                 </td>
               </tr>`;
           }).join('');
+
+          mobileCards.innerHTML = state.log.map((row) => {
+            const fareSum = (row.rides || 0) * (row.fare ?? 75);
+            const fareText = row.rides > 0
+              ? `проезд ${fareSum} ₽`
+              : (row.extra > 0 ? `расходы ${row.extra} ₽` : 'без проезда');
+            return `
+              <div class="p-4 flex items-start justify-between gap-3">
+                <div class="min-w-0 space-y-1">
+                  <div class="flex items-center gap-2 text-xs text-elka-muted dark:text-elka-darkMuted">
+                    <span class="font-semibold tabular-nums">${row.date}</span>
+                    <span>•</span>
+                    <span class="tabular-nums">${fmtHours(Number(row.hours) || 0)}</span>
+                    <span>•</span>
+                    <span>${fareText}</span>
+                  </div>
+                  <div class="text-sm font-medium leading-snug break-words">${escapeHtml(row.note || 'Выезд')}</div>
+                  <div class="flex items-baseline gap-2 pt-0.5">
+                    <span class="text-base font-bold tabular-nums">${fmtRub(row.total)}</span>
+                  </div>
+                </div>
+                <button type="button" data-del="${row.id}" title="Удалить запись" aria-label="Удалить запись"
+                  class="w-10 h-10 shrink-0 rounded-xl border border-elka-border dark:border-elka-darkBorder bg-elka-subtle/60 dark:bg-elka-darkSubtle/60 flex items-center justify-center text-elka-muted dark:text-elka-darkMuted active:text-red-600 transition-colors touch-manipulation">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>`;
+          }).join('');
         }
 
         const totalGross = state.log.reduce((s, r) => s + (Number(r.total) || 0), 0);
         const totalNet = state.log.reduce((s, r) => s + (Number(r.netTotal ?? r.total) || 0), 0);
-        const totalHours = state.log.reduce((s, r) => s + (Number(r.hours) || 0), 0);
 
         document.getElementById('stat-count').textContent = state.log.length;
         document.getElementById('stat-gross').textContent = fmtRub(totalGross);
         document.getElementById('stat-net').textContent = fmtRub(totalNet);
-        document.getElementById('stat-avg-hour').textContent = totalHours > 0
-          ? Math.round(totalNet / totalHours) + ' ₽/ч'
-          : '—';
       }
 
       function escapeHtml(str) {
@@ -776,40 +891,106 @@
         }[c]));
       }
 
-      // Theme init
+      function copyText(text, toastMsg) {
+        const done = () => {
+          showToast(toastMsg || 'Скопировано в буфер');
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+        } else {
+          fallbackCopy(text, done);
+        }
+      }
+
+      function fallbackCopy(text, cb) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) { /* ignore */ }
+        document.body.removeChild(ta);
+        cb();
+      }
+
+      function saveCurrentToLog() {
+        const calc = compute();
+        const now = new Date();
+        const dd = String(now.getDate()).padStart(2, '0');
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const entry = {
+          id: 'trip-' + Date.now(),
+          date: `${dd}.${mm}`,
+          note: state.note.trim() || `Выезд (${fmtHours(calc.hours)})`,
+          hours: calc.hours,
+          rides: calc.tripsCount,
+          fare: state.rates.fare,
+          transportSeparate: state.transportSeparate,
+          extra: calc.extra,
+          total: calc.total,
+          netTotal: calc.netTotal,
+        };
+        state.log.unshift(entry);
+        saveJSON(STORAGE_KEYS.log, state.log);
+        renderLog();
+        showToast('Сохранено в журнал');
+      }
+
+      // Dynamic season badge
+      function updateSeasonBadge() {
+        const badge = document.getElementById('season-badge');
+        const now = new Date();
+        const start = new Date(2026, 11, 25);
+        const end = new Date(2027, 0, 8, 23, 59);
+        const diffDays = Math.ceil((start - now) / (1000 * 60 * 60 * 24));
+        if (diffDays > 0 && diffDays <= 30) {
+          badge.textContent = `Ёлка • до старта ${diffDays} дн.`;
+        } else if (now >= start && now <= end) {
+          badge.textContent = 'Кремлёвская ёлка • идут показы ✨';
+        } else {
+          badge.textContent = 'Кремлёвская ёлка • 25.12–08.01';
+        }
+      }
+      updateSeasonBadge();
+
+      // Theme init (synced desktop + mobile buttons)
       function applyTheme(dark) {
         document.documentElement.classList.toggle('dark', dark);
-        document.getElementById('icon-moon').classList.toggle('hidden', dark);
-        document.getElementById('icon-sun').classList.toggle('hidden', !dark);
+        ['icon-moon', 'icon-moon-m'].forEach((id) => document.getElementById(id).classList.toggle('hidden', dark));
+        ['icon-sun', 'icon-sun-m'].forEach((id) => document.getElementById(id).classList.toggle('hidden', !dark));
         saveJSON(STORAGE_KEYS.theme, dark ? 'dark' : 'light');
       }
       const savedTheme = loadJSON(STORAGE_KEYS.theme, null);
       applyTheme(savedTheme === 'dark');
 
-      document.getElementById('theme-toggle').addEventListener('click', () => {
-        applyTheme(!document.documentElement.classList.contains('dark'));
-      });
+      const toggleTheme = () => applyTheme(!document.documentElement.classList.contains('dark'));
+      document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+      document.getElementById('theme-toggle-mobile').addEventListener('click', toggleTheme);
 
       // Tabs
-      const tabCalc = document.getElementById('tab-calc');
-      const tabLog = document.getElementById('tab-log');
-      const viewCalc = document.getElementById('view-calc');
-      const viewLog = document.getElementById('view-log');
+      const tabs = {
+        calc: { btn: document.getElementById('tab-calc'), view: document.getElementById('view-calc') },
+        log: { btn: document.getElementById('tab-log'), view: document.getElementById('view-log') },
+        guide: { btn: document.getElementById('tab-guide'), view: document.getElementById('view-guide') },
+      };
+      const mobileStickyBar = document.getElementById('mobile-sticky-bar');
 
-      function switchTab(tab) {
-        const isCalc = tab === 'calc';
-        viewCalc.classList.toggle('hidden', !isCalc);
-        viewLog.classList.toggle('hidden', isCalc);
-        tabCalc.classList.toggle('tab-active', isCalc);
-        tabCalc.classList.toggle('text-studio-muted', !isCalc);
-        tabCalc.classList.toggle('dark:text-studio-darkMuted', !isCalc);
-        tabLog.classList.toggle('tab-active', !isCalc);
-        tabLog.classList.toggle('text-studio-muted', isCalc);
-        tabLog.classList.toggle('dark:text-studio-darkMuted', isCalc);
-        if (!isCalc) renderLog();
+      function switchTab(activeKey) {
+        state.activeTab = activeKey;
+        Object.keys(tabs).forEach((k) => {
+          const isActive = k === activeKey;
+          tabs[k].view.classList.toggle('hidden', !isActive);
+          tabs[k].btn.classList.toggle('tab-active', isActive);
+          tabs[k].btn.classList.toggle('text-[#D6E6DF]', !isActive);
+          tabs[k].btn.classList.toggle('hover:text-white', !isActive);
+        });
+        mobileStickyBar.classList.toggle('hidden', activeKey !== 'calc');
+        if (activeKey === 'log') renderLog();
       }
-      tabCalc.addEventListener('click', () => switchTab('calc'));
-      tabLog.addEventListener('click', () => switchTab('log'));
+      tabs.calc.btn.addEventListener('click', () => switchTab('calc'));
+      tabs.log.btn.addEventListener('click', () => switchTab('log'));
+      tabs.guide.btn.addEventListener('click', () => switchTab('guide'));
 
       // Time mode switcher
       const modeHours = document.getElementById('mode-hours');
@@ -823,31 +1004,321 @@
         hoursPanel.classList.toggle('hidden', !isH);
         rangePanel.classList.toggle('hidden', isH);
         modeHours.className = isH
-          ? 'px-2.5 py-1 rounded-md font-medium bg-studio-card dark:bg-studio-darkCard shadow-sm text-studio-ink dark:text-studio-darkInk'
-          : 'px-2.5 py-1 rounded-md font-medium text-studio-muted dark:text-studio-darkMuted';
+          ? 'min-h-[34px] px-3 py-1 rounded-lg font-medium bg-elka-card dark:bg-elka-darkCard shadow-sm text-elka-ink dark:text-elka-darkInk touch-manipulation'
+          : 'min-h-[34px] px-3 py-1 rounded-lg font-medium text-elka-muted dark:text-elka-darkMuted touch-manipulation';
         modeRange.className = !isH
-          ? 'px-2.5 py-1 rounded-md font-medium bg-studio-card dark:bg-studio-darkCard shadow-sm text-studio-ink dark:text-studio-darkInk'
-          : 'px-2.5 py-1 rounded-md font-medium text-studio-muted dark:text-studio-darkMuted';
+          ? 'min-h-[34px] px-3 py-1 rounded-lg font-medium bg-elka-card dark:bg-elka-darkCard shadow-sm text-elka-ink dark:text-elka-darkInk touch-manipulation'
+          : 'min-h-[34px] px-3 py-1 rounded-lg font-medium text-elka-muted dark:text-elka-darkMuted touch-manipulation';
         renderCalc();
       }
       modeHours.addEventListener('click', () => setTimeMode('hours'));
       modeRange.addEventListener('click', () => setTimeMode('range'));
 
-      // Presets
-      document.querySelectorAll('.preset-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const p = PRESETS[btn.dataset.preset];
-          if (!p) return;
-          state.timeMode = 'hours';
-          state.hours = p.hours;
-          state.rides = p.rides;
-          state.evening = p.evening;
-          state.note = p.note;
-          document.getElementById('mod-evening').checked = p.evening;
-          document.getElementById('trip-note').value = p.note;
-          setTimeMode('hours');
-          showToast('Подставлен сценарий: ' + btn.textContent.trim());
+      // "Сейчас" button for end time
+      document.getElementById('btn-end-now').addEventListener('click', () => {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        state.endTime = `${hh}:${mm}`;
+        document.getElementById('time-end').value = state.endTime;
+        renderCalc();
+        showToast(`Окончание: ${state.endTime}`);
+      });
+
+      // Moscow Metro, Landmarks & OpenStreetMap (Photon) Autocomplete
+      const MOSCOW_PLACES = [
+        { label: 'Стадион Братьев Знаменских (Стромынка, 4 стр. 1)', type: 'Место' },
+        { label: 'Мастерская Светы (Бобров пер., 8, Чистые пруды)', type: 'Место' },
+        { label: 'ПринтПик (Кунцевская)', type: 'Место' },
+        { label: 'Театр им. Вахтангова (Арбат, 26)', type: 'Место' },
+        { label: 'Государственный Кремлёвский Дворец', type: 'Место' },
+        { label: 'ТЦ «Охотный ряд»', type: 'ТЦ' },
+        { label: 'ТЦ «Атриум» (Земляной Вал, 33)', type: 'ТЦ' },
+        { label: 'ТЦ «Европейский» (пл. Киевского Вокзала, 2)', type: 'ТЦ' },
+        { label: 'ТЦ «Авиапарк»', type: 'ТЦ' },
+        { label: 'ТЦ «Метрополис»', type: 'ТЦ' },
+        { label: 'ЦУМ (Петровка, 2)', type: 'ТЦ' },
+        { label: 'ГУМ (Красная площадь, 3)', type: 'ТЦ' },
+        ...[
+          'Авиамоторная', 'Автозаводская', 'Академическая', 'Александровский сад', 'Алексеевская',
+          'Алтуфьево', 'Арбатская', 'Аэропорт', 'Бабушкинская', 'Багратионовская', 'Баррикадная',
+          'Бауманская', 'Беговая', 'Белорусская', 'Беляево', 'Библиотека им. Ленина', 'Боровицкая',
+          'Ботанический сад', 'Братиславская', 'Бульвар Дмитрия Донского', 'Бульвар Рокоссовского',
+          'ВДНХ', 'Владыкино', 'Водный стадион', 'Войковская', 'Волгоградский проспект', 'Волжская',
+          'Воробьёвы горы', 'Выставочная', 'Выхино', 'Деловой центр', 'Динамо', 'Дмитровская',
+          'Добрынинская', 'Домодедовская', 'Достоевская', 'Дубровка', 'Жулебино', 'Зябликово',
+          'Измайловская', 'Калужская', 'Кантемировская', 'Каховская', 'Каширская', 'Киевская',
+          'Китай-город', 'Кожуховская', 'Коломенская', 'Комсомольская', 'Коньково', 'Красногвардейская',
+          'Краснопресненская', 'Красносельская', 'Красные Ворота', 'Крестьянская Застава', 'Кропоткинская',
+          'Крылатское', 'Кузнецкий Мост', 'Кузьминки', 'Кунцевская', 'Курская', 'Кутузовская',
+          'Ленинский проспект', 'Лубянка', 'Люблино', 'Марксистская', 'Марьина Роща', 'Марьино',
+          'Маяковская', 'Медведково', 'Международная', 'Менделеевская', 'Митино', 'Молодёжная',
+          'Мякинино', 'Нагатинская', 'Нагорная', 'Нахимовский проспект', 'Новогиреево', 'Новокосино',
+          'Новокузнецкая', 'Новослободская', 'Новые Черёмушки', 'Октябрьская', 'Октябрьское Поле',
+          'Орехово', 'Отрадное', 'Охотный ряд', 'Павелецкая', 'Парк культуры', 'Парк Победы',
+          'Партизанская', 'Первомайская', 'Перово', 'Петровско-Разумовская', 'Печатники', 'Пионерская',
+          'Планерная', 'Площадь Ильича', 'Площадь Революции', 'Полежаевская', 'Полянка', 'Пражская',
+          'Преображенская площадь', 'Пролетарская', 'Проспект Вернадского', 'Проспект Мира', 'Профсоюзная',
+          'Пушкинская', 'Речной вокзал', 'Рижская', 'Римская', 'Рязанский проспект', 'Савёловская',
+          'Свиблово', 'Севастопольская', 'Семёновская', 'Серпуховская', 'Славянский бульвар',
+          'Смоленская', 'Сокол', 'Сокольники', 'Спартак', 'Спортивная', 'Сретенский бульвар',
+          'Строгино', 'Студенческая', 'Сухаревская', 'Сходненская', 'Таганская', 'Тверская',
+          'Театральная', 'Текстильщики', 'Тёплый Стан', 'Тимирязевская', 'Третьяковская', 'Трубная',
+          'Тульская', 'Тургеневская', 'Тушинская', 'Улица 1905 года', 'Университет', 'Филёвский парк',
+          'Фили', 'Фрунзенская', 'Царицыно', 'Цветной бульвар', 'ЦСКА', 'Черкизовская', 'Чертановская',
+          'Чеховская', 'Чистые пруды', 'Чкаловская', 'Шаболовская', 'Шипиловская', 'Шоссе Энтузиастов',
+          'Щёлковская', 'Щукинская', 'Электрозаводская', 'Юго-Западная', 'Южная', 'Ясенево'
+        ].map((name) => ({ label: `м. ${name}`, search: name.toLowerCase(), type: 'Метро' }))
+      ];
+
+      const tripsListEl = document.getElementById('trips-list');
+      const geoStatus = document.getElementById('geo-status');
+      let geoRowIdx = -1;
+      let geoSuggestions = [];
+      let geoActiveIdx = -1;
+      let geoDebounce = null;
+      let geoAbort = null;
+
+      if (!Array.isArray(state.trips) || state.trips.length === 0) {
+        state.trips = [''];
+      }
+
+      function syncTripsToNote() {
+        state.note = state.trips.map((s) => s.trim()).filter(Boolean).join(' → ');
+        saveJSON(STORAGE_KEYS.trips, state.trips);
+        renderCalc();
+      }
+
+      function renderTripsList(focusIdx) {
+        tripsListEl.innerHTML = state.trips.map((val, idx) => `
+          <div class="relative flex items-center gap-2" data-trip-row="${idx}">
+            <span class="w-7 h-7 rounded-lg bg-elka-subtle dark:bg-elka-darkSubtle border border-elka-border dark:border-elka-darkBorder text-xs font-bold text-elka-muted dark:text-elka-darkMuted flex items-center justify-center shrink-0 tabular-nums">
+              ${idx + 1}
+            </span>
+            <div class="relative flex-1 min-w-0">
+              <input type="text" autocomplete="off" data-trip-input="${idx}" value="${escapeHtml(val)}"
+                placeholder="Поездка ${idx + 1}: метро, улица или место…"
+                aria-label="Поездка ${idx + 1}"
+                class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-elka-border dark:border-elka-darkBorder bg-elka-subtle dark:bg-elka-darkSubtle text-base sm:text-sm focus:outline-none focus:border-elka-pine dark:focus:border-elka-darkPine" />
+              <div data-geo-menu="${idx}" role="listbox" aria-label="Подсказки адресов Москвы"
+                class="hidden absolute left-0 right-0 top-full mt-1 z-30 rounded-xl border border-elka-border dark:border-elka-darkBorder bg-elka-card dark:bg-elka-darkCard shadow-xl overflow-hidden max-h-60 overflow-y-auto divide-y divide-elka-border/50 dark:divide-elka-darkBorder/50">
+              </div>
+            </div>
+            <button type="button" data-trip-del="${idx}" aria-label="Удалить поездку ${idx + 1}" title="${state.trips.length > 1 ? 'Удалить строку' : 'Очистить строку'}"
+              class="w-10 h-10 shrink-0 rounded-xl border border-elka-border dark:border-elka-darkBorder bg-elka-subtle/70 dark:bg-elka-darkSubtle/70 flex items-center justify-center text-elka-muted dark:text-elka-darkMuted hover:text-red-600 dark:hover:text-red-400 active:scale-95 transition touch-manipulation">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        `).join('');
+
+        if (typeof focusIdx === 'number') {
+          const inp = tripsListEl.querySelector(`input[data-trip-input="${focusIdx}"]`);
+          if (inp) inp.focus();
+        }
+      }
+
+      function closeAllGeoMenus() {
+        tripsListEl.querySelectorAll('[data-geo-menu]').forEach((el) => {
+          el.classList.add('hidden');
+          el.innerHTML = '';
         });
+        geoSuggestions = [];
+        geoActiveIdx = -1;
+      }
+
+      function searchLocalMoscow(q) {
+        const ql = q.toLowerCase().replace(/^м\.\s*/i, '');
+        if (!ql) return [];
+        const starts = [];
+        const includes = [];
+        for (let i = 0; i < MOSCOW_PLACES.length; i++) {
+          const item = MOSCOW_PLACES[i];
+          const hay = (item.search || item.label.toLowerCase());
+          if (hay.startsWith(ql) || item.label.toLowerCase().startsWith(ql)) {
+            starts.push(item);
+          } else if (hay.includes(ql) || item.label.toLowerCase().includes(ql)) {
+            includes.push(item);
+          }
+          if (starts.length + includes.length >= 6) break;
+        }
+        return starts.concat(includes).slice(0, 5);
+      }
+
+      function formatPhotonFeature(f) {
+        const p = f.properties || {};
+        const parts = [];
+        if (p.name && p.name !== p.street) parts.push(p.name);
+        if (p.street) {
+          parts.push(p.housenumber ? `${p.street}, ${p.housenumber}` : p.street);
+        } else if (p.housenumber && parts.length) {
+          parts[parts.length - 1] += `, ${p.housenumber}`;
+        }
+        const label = parts.join(' — ') || p.name || p.city || '';
+        if (!label) return null;
+        let type = 'Адрес';
+        if (p.osm_value === 'subway' || p.osm_value === 'station') type = 'Метро';
+        else if (p.street && !p.name) type = 'Улица';
+        else if (p.osm_key === 'shop' || p.osm_value === 'mall') type = 'ТЦ';
+        return { label, type };
+      }
+
+      function renderGeoDropdownForRow(rowIdx) {
+        tripsListEl.querySelectorAll('[data-geo-menu]').forEach((el) => {
+          if (parseInt(el.dataset.geoMenu, 10) !== rowIdx) {
+            el.classList.add('hidden');
+            el.innerHTML = '';
+          }
+        });
+        const menu = tripsListEl.querySelector(`[data-geo-menu="${rowIdx}"]`);
+        if (!menu) return;
+        if (!geoSuggestions.length) {
+          menu.classList.add('hidden');
+          menu.innerHTML = '';
+          return;
+        }
+        menu.innerHTML = geoSuggestions.map((item, idx) => `
+          <button type="button" role="option" data-geo-pick="${idx}" data-geo-row="${rowIdx}"
+            class="w-full min-h-[44px] px-3.5 py-2.5 text-left text-sm flex items-center justify-between gap-2 transition-colors touch-manipulation ${idx === geoActiveIdx ? 'bg-elka-pineSoft dark:bg-elka-darkPineSoft text-elka-ink dark:text-elka-darkInk' : 'hover:bg-elka-subtle dark:hover:bg-elka-darkSubtle'}">
+            <span class="truncate">${escapeHtml(item.label)}</span>
+            <span class="text-[11px] px-1.5 py-0.5 rounded bg-elka-subtle dark:bg-elka-darkSubtle text-elka-muted dark:text-elka-darkMuted shrink-0">${escapeHtml(item.type)}</span>
+          </button>
+        `).join('');
+        menu.classList.remove('hidden');
+      }
+
+      function applyGeoSuggestion(rowIdx, pickIdx) {
+        const item = geoSuggestions[pickIdx];
+        if (!item) return;
+        state.trips[rowIdx] = item.label;
+        const inp = tripsListEl.querySelector(`input[data-trip-input="${rowIdx}"]`);
+        if (inp) inp.value = item.label;
+        closeAllGeoMenus();
+        syncTripsToNote();
+        if (inp) inp.focus();
+      }
+
+      async function fetchMoscowOSM(rowIdx, query, localItems) {
+        if (geoAbort) geoAbort.abort();
+        geoAbort = new AbortController();
+        try {
+          const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&lat=55.7558&lon=37.6173&bbox=37.3193,55.4899,37.9678,55.9576&limit=6`;
+          const res = await fetch(url, { signal: geoAbort.signal });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const remote = (data.features || [])
+            .map(formatPhotonFeature)
+            .filter(Boolean);
+
+          const seen = new Set(localItems.map((x) => x.label.toLowerCase()));
+          const merged = localItems.slice();
+          for (let i = 0; i < remote.length; i++) {
+            const key = remote[i].label.toLowerCase();
+            if (!seen.has(key)) {
+              seen.add(key);
+              merged.push(remote[i]);
+            }
+          }
+          if (geoRowIdx === rowIdx && (state.trips[rowIdx] || '').trim() === query) {
+            geoSuggestions = merged.slice(0, 7);
+            geoActiveIdx = -1;
+            geoStatus.textContent = 'Автоподсказки метро и улиц Москвы';
+            renderGeoDropdownForRow(rowIdx);
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          geoStatus.textContent = 'База метро Москвы';
+        }
+      }
+
+      tripsListEl.addEventListener('input', (e) => {
+        const inp = e.target.closest('input[data-trip-input]');
+        if (!inp) return;
+        const idx = parseInt(inp.dataset.tripInput, 10);
+        state.trips[idx] = inp.value;
+        syncTripsToNote();
+
+        const query = inp.value.trim();
+        geoRowIdx = idx;
+        clearTimeout(geoDebounce);
+        if (query.length < 2) {
+          closeAllGeoMenus();
+          return;
+        }
+        const localItems = searchLocalMoscow(query);
+        geoSuggestions = localItems;
+        geoActiveIdx = -1;
+        renderGeoDropdownForRow(idx);
+
+        geoDebounce = setTimeout(() => {
+          fetchMoscowOSM(idx, query, localItems);
+        }, 280);
+      });
+
+      tripsListEl.addEventListener('keydown', (e) => {
+        const inp = e.target.closest('input[data-trip-input]');
+        if (!inp) return;
+        const idx = parseInt(inp.dataset.tripInput, 10);
+        const menu = tripsListEl.querySelector(`[data-geo-menu="${idx}"]`);
+        const isOpen = menu && !menu.classList.contains('hidden') && geoSuggestions.length > 0;
+        if (!isOpen) return;
+
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          geoActiveIdx = (geoActiveIdx + 1) % geoSuggestions.length;
+          renderGeoDropdownForRow(idx);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          geoActiveIdx = (geoActiveIdx - 1 + geoSuggestions.length) % geoSuggestions.length;
+          renderGeoDropdownForRow(idx);
+        } else if (e.key === 'Enter' || e.key === 'Tab') {
+          e.preventDefault();
+          applyGeoSuggestion(idx, geoActiveIdx >= 0 ? geoActiveIdx : 0);
+        } else if (e.key === 'Escape') {
+          closeAllGeoMenus();
+        }
+      });
+
+      tripsListEl.addEventListener('mousedown', (e) => {
+        const btn = e.target.closest('button[data-geo-pick]');
+        if (!btn) return;
+        e.preventDefault();
+        applyGeoSuggestion(parseInt(btn.dataset.geoRow, 10), parseInt(btn.dataset.geoPick, 10));
+      });
+
+      tripsListEl.addEventListener('click', (e) => {
+        const delBtn = e.target.closest('button[data-trip-del]');
+        if (!delBtn) return;
+        const idx = parseInt(delBtn.dataset.tripDel, 10);
+        closeAllGeoMenus();
+        if (state.trips.length > 1) {
+          state.trips.splice(idx, 1);
+        } else {
+          state.trips[0] = '';
+        }
+        renderTripsList();
+        syncTripsToNote();
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!tripsListEl.contains(e.target)) {
+          closeAllGeoMenus();
+        }
+      });
+
+      document.getElementById('btn-add-trip').addEventListener('click', () => {
+        closeAllGeoMenus();
+        state.trips.push('');
+        renderTripsList(state.trips.length - 1);
+        syncTripsToNote();
+      });
+
+      document.getElementById('trips-clear').addEventListener('click', () => {
+        closeAllGeoMenus();
+        state.trips = [''];
+        renderTripsList(0);
+        syncTripsToNote();
       });
 
       // Hours controls
@@ -874,50 +1345,14 @@
         renderCalc();
       });
 
-      // Modifiers
-      document.getElementById('mod-evening').addEventListener('change', (e) => {
-        state.evening = e.target.checked;
-        renderCalc();
-      });
-      document.getElementById('mod-taxi').addEventListener('change', (e) => {
-        state.taxiNote = e.target.checked;
-        renderCalc();
-      });
 
-      // Transport controls
-      document.getElementById('rides-dec').addEventListener('click', () => {
-        state.rides = Math.max(0, state.rides - 1);
-        renderCalc();
-      });
-      document.getElementById('rides-inc').addEventListener('click', () => {
-        state.rides = Math.min(30, state.rides + 1);
-        renderCalc();
-      });
-      document.getElementById('transport-separate').addEventListener('click', () => {
-        state.transportSeparate = true;
-        renderCalc();
-      });
-      document.getElementById('transport-included').addEventListener('click', () => {
-        state.transportSeparate = false;
-        renderCalc();
-      });
 
-      document.getElementById('extra-cost').addEventListener('input', (e) => {
-        state.extra = parseFloat(e.target.value) || 0;
-        renderCalc();
-      });
-      document.getElementById('trip-note').addEventListener('input', (e) => {
-        state.note = e.target.value;
-        renderCalc();
-      });
-
-      // Rate settings bindings
+      // Rate settings
       function syncRateInputs() {
         document.getElementById('rate-hourly').value = state.rates.hourly;
         document.getElementById('rate-min').value = state.rates.minCallout;
         document.getElementById('rate-fare').value = state.rates.fare;
         document.getElementById('rate-round').value = String(state.rates.roundTo);
-        document.getElementById('rate-bonus').value = state.rates.bonusPct;
       }
       function updateRate(key, val) {
         state.rates[key] = val;
@@ -928,89 +1363,48 @@
       document.getElementById('rate-min').addEventListener('input', (e) => updateRate('minCallout', Math.max(0, parseFloat(e.target.value) || 0)));
       document.getElementById('rate-fare').addEventListener('input', (e) => updateRate('fare', Math.max(0, parseFloat(e.target.value) || 0)));
       document.getElementById('rate-round').addEventListener('change', (e) => updateRate('roundTo', parseInt(e.target.value, 10) || 1));
-      document.getElementById('rate-bonus').addEventListener('input', (e) => updateRate('bonusPct', Math.max(0, parseFloat(e.target.value) || 0)));
       document.getElementById('reset-rates').addEventListener('click', () => {
         state.rates = Object.assign({}, DEFAULT_RATES);
         saveJSON(STORAGE_KEYS.rates, state.rates);
         syncRateInputs();
         renderCalc();
-        showToast('Тарифы сброшены к базовым');
+        showToast('Ставки сброшены к базовым');
       });
 
-      // Copy message
-      document.getElementById('btn-copy').addEventListener('click', () => {
-        const text = document.getElementById('message-preview').textContent;
-        const done = () => {
-          const hint = document.getElementById('copy-hint');
-          hint.classList.remove('hidden');
-          clearTimeout(done._t);
-          done._t = setTimeout(() => hint.classList.add('hidden'), 1800);
-          showToast('Текст скопирован');
-        };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
-        } else {
-          fallbackCopy(text, done);
-        }
+      // Copy & Save actions (Desktop + Mobile Sticky Bar)
+      const doCopySummary = () => {
+        const text = buildShareSummary(compute());
+        copyText(text, 'Итог выезда скопирован');
+      };
+      document.getElementById('btn-copy').addEventListener('click', doCopySummary);
+      document.getElementById('mobile-btn-copy').addEventListener('click', doCopySummary);
+      document.getElementById('btn-save-log').addEventListener('click', saveCurrentToLog);
+      document.getElementById('mobile-btn-save').addEventListener('click', saveCurrentToLog);
+      document.getElementById('mobile-jump-summary').addEventListener('click', () => {
+        document.getElementById('summary-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
 
-      function fallbackCopy(text, cb) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); } catch (e) { /* ignore */ }
-        document.body.removeChild(ta);
-        cb();
-      }
-
-      // Save to log
-      document.getElementById('btn-save-log').addEventListener('click', () => {
-        const calc = compute();
-        const now = new Date();
-        const dd = String(now.getDate()).padStart(2, '0');
-        const mm = String(now.getMonth() + 1).padStart(2, '0');
-        const entry = {
-          id: 'trip-' + Date.now(),
-          date: `${dd}.${mm}`,
-          note: state.note.trim() || `Выезд (${fmtHours(calc.hours)})`,
-          hours: calc.hours,
-          rides: state.rides,
-          fare: state.rates.fare,
-          transportSeparate: state.transportSeparate,
-          extra: calc.extra,
-          total: calc.total,
-          netTotal: calc.netTotal,
-        };
-        state.log.unshift(entry);
-        saveJSON(STORAGE_KEYS.log, state.log);
-        renderLog();
-        showToast('Сохранено в журнал');
-      });
-
-      // Delete log entry (delegated)
-      document.getElementById('log-tbody').addEventListener('click', (e) => {
+      // Delete log entry (both desktop table & mobile cards)
+      function handleDeleteClick(e) {
         const btn = e.target.closest('button[data-del]');
         if (!btn) return;
         const id = btn.dataset.del;
         state.log = state.log.filter((item) => item.id !== id);
         saveJSON(STORAGE_KEYS.log, state.log);
         renderLog();
-      });
+      }
+      document.getElementById('log-tbody').addEventListener('click', handleDeleteClick);
+      document.getElementById('log-mobile-cards').addEventListener('click', handleDeleteClick);
 
-      // Restore seed entries
       document.getElementById('btn-restore-demo').addEventListener('click', () => {
         state.log = SEED_LOG.map((item) => Object.assign({}, item));
         saveJSON(STORAGE_KEYS.log, state.log);
         renderLog();
-        showToast('Записи из переписки восстановлены');
+        showToast('История из переписки восстановлена');
       });
 
-      // Export CSV
       document.getElementById('btn-export-csv').addEventListener('click', () => {
-        const header = ['Дата', 'Задача', 'Часы', 'Поездки', 'Тариф поездки', 'Доп. расходы', 'Итого', 'Чистыми'];
+        const header = ['Дата', 'Маршрут / задача', 'Часы', 'Поездки', 'Тариф поездки', 'Доп. расходы', 'Итого', 'Чистыми'];
         const lines = [header.join(';')];
         state.log.forEach((r) => {
           lines.push([
@@ -1028,16 +1422,87 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'courier_log.csv';
+        a.download = 'elka_courier_log.csv';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
       });
 
+      // Gentle snowfall in header
+      const snowCanvas = document.getElementById('snow-canvas');
+      const headerEl = document.getElementById('festive-header');
+      let snowRaf = null;
+      let flakes = [];
+
+      function initFlakes(w, h) {
+        const count = Math.max(18, Math.min(44, Math.floor(w / 22)));
+        flakes = Array.from({ length: count }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 1.1 + Math.random() * 2.1,
+          vy: 0.28 + Math.random() * 0.52,
+          vx: (Math.random() - 0.5) * 0.32,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.25 + Math.random() * 0.55,
+        }));
+      }
+
+      function resizeSnow() {
+        if (!snowCanvas || !headerEl) return;
+        const rect = headerEl.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        snowCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        snowCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        const ctx = snowCanvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        initFlakes(rect.width, rect.height);
+        drawSnowFrame(true);
+      }
+
+      function drawSnowFrame(staticOnly) {
+        if (!snowCanvas || !headerEl) return;
+        const ctx = snowCanvas.getContext('2d');
+        const rect = headerEl.getBoundingClientRect();
+        const w = rect.width;
+        const h = rect.height;
+        ctx.clearRect(0, 0, w, h);
+
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          if (!staticOnly) {
+            f.phase += 0.015;
+            f.y += f.vy;
+            f.x += f.vx + Math.sin(f.phase) * 0.22;
+            if (f.y > h + 4) {
+              f.y = -4;
+              f.x = Math.random() * w;
+            }
+            if (f.x < -4) f.x = w + 4;
+            if (f.x > w + 4) f.x = -4;
+          }
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 253, 245, ${f.alpha})`;
+          ctx.fill();
+        }
+      }
+
+      function loopSnow() {
+        drawSnowFrame(false);
+        snowRaf = requestAnimationFrame(loopSnow);
+      }
+
+      window.addEventListener('resize', resizeSnow);
+      cancelAnimationFrame(snowRaf);
+      resizeSnow();
+      loopSnow();
+
       // Initial render
+      renderTripsList();
+      syncTripsToNote();
       syncRateInputs();
-      renderCalc();
+      setTimeMode(state.timeMode);
       renderLog();
     })();
   </script>
