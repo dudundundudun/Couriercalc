@@ -130,13 +130,40 @@ function initApp(): void {
     return Math.round(val / s) * s;
   };
 
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let milestoneInitialized = false;
+  let lastMilestoneDate = '';
+  let lastMilestoneStep = 0;
+
   let toastTimer: ReturnType<typeof setTimeout> | undefined;
+  let toastHideTimer: ReturnType<typeof setTimeout> | undefined;
   function showToast(text: string): void {
     const toast = getEl('toast');
+    if (toastTimer) {
+      clearTimeout(toastTimer);
+      toastTimer = undefined;
+    }
+    if (toastHideTimer) {
+      clearTimeout(toastHideTimer);
+      toastHideTimer = undefined;
+    }
     toast.textContent = text;
-    toast.classList.remove('hidden');
-    if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.add('hidden'), 2200);
+    toast.classList.remove('hidden', 'toast-leaving');
+    // Force animation replay when a new toast interrupts an active one
+    void toast.offsetWidth;
+    toastTimer = setTimeout(() => {
+      toastTimer = undefined;
+      if (prefersReducedMotion.matches) {
+        toast.classList.add('hidden');
+        return;
+      }
+      toast.classList.add('toast-leaving');
+      toastHideTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('toast-leaving');
+        toastHideTimer = undefined;
+      }, 220);
+    }, 2200);
   }
 
   function calcRangeHours(startStr: string, endStr: string): number {
@@ -286,7 +313,25 @@ function initApp(): void {
     return 'выездов';
   }
 
-  function renderDaySummary(): void {
+  function readMilestoneStep(todayKey: string): number {
+    try {
+      const raw = sessionStorage.getItem(`elka_milestone_step_${todayKey}`);
+      const parsed = raw ? parseInt(raw, 10) : 0;
+      return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  function writeMilestoneStep(todayKey: string, step: number): void {
+    try {
+      sessionStorage.setItem(`elka_milestone_step_${todayKey}`, String(step));
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  function renderDaySummary(allowMilestone = false): void {
     const dateEl = document.getElementById('day-summary-date');
     const headlineEl = document.getElementById('day-summary-headline');
     const metaEl = document.getElementById('day-summary-meta');
@@ -320,9 +365,24 @@ function initApp(): void {
       headlineEl.innerHTML = `Сегодня пока без выездов: <span id="day-summary-total" class="text-elka-muted dark:text-elka-darkMuted tabular-nums">0 ₽</span>`;
       metaEl.textContent = 'Сохраните расчёт в журнал, чтобы он появился здесь';
     }
+
+    const step = Math.floor(todayTotal / 3000);
+    if (!milestoneInitialized || lastMilestoneDate !== todayKey) {
+      milestoneInitialized = true;
+      lastMilestoneDate = todayKey;
+      lastMilestoneStep = Math.max(readMilestoneStep(todayKey), step);
+      writeMilestoneStep(todayKey, lastMilestoneStep);
+      return;
+    }
+
+    if (allowMilestone && step > 0 && step > lastMilestoneStep) {
+      lastMilestoneStep = step;
+      writeMilestoneStep(todayKey, lastMilestoneStep);
+      window.dispatchEvent(new CustomEvent('elka:milestone', { detail: { total: todayTotal, step } }));
+    }
   }
 
-  function renderLog(): void {
+  function renderLog(allowMilestone = false): void {
     getEl('log-count-badge').textContent = String(state.log.length);
 
     const tbody = getEl('log-tbody');
@@ -400,7 +460,7 @@ function initApp(): void {
     getEl('stat-gross').textContent = fmtRub(totalGross);
     getEl('stat-net').textContent = fmtRub(totalNet);
 
-    renderDaySummary();
+    renderDaySummary(allowMilestone);
   }
 
   function fallbackCopy(text: string, cb: () => void): void {
@@ -529,7 +589,8 @@ function initApp(): void {
     const saveVersion = mutationVersion;
     state.log.unshift(entry);
     const savedLocally = saveJSON(STORAGE_KEYS.log, state.log);
-    renderLog();
+    renderLog(true);
+    window.dispatchEvent(new CustomEvent('elka:trip-saved', { detail: { amount: calc.total } }));
 
     const sync = getActiveSync();
     updateSyncUI(`Сохраняю в ${sync.isBuiltin ? 'общую базу' : 'таблицу'}…`);
@@ -593,6 +654,10 @@ function initApp(): void {
     document.documentElement.classList.toggle('dark', dark);
     ['icon-moon', 'icon-moon-m'].forEach((id) => getEl(id).classList.toggle('hidden', dark));
     ['icon-sun', 'icon-sun-m'].forEach((id) => getEl(id).classList.toggle('hidden', !dark));
+    const metaTheme = document.getElementById('meta-theme-color');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', dark ? '#0D1518' : '#1F5C45');
+    }
     saveJSON(STORAGE_KEYS.theme, dark ? 'dark' : 'light');
   }
   applyTheme(loadJSON<string | null>(STORAGE_KEYS.theme, null) === 'dark');
@@ -624,7 +689,9 @@ function initApp(): void {
     logBadge.classList.toggle('bg-black/10', isLogActive);
     logBadge.classList.toggle('bg-white/20', !isLogActive);
     dayActionBtn.textContent = isLogActive ? 'Новый расчёт →' : 'Подробнее в журнале →';
-    mobileStickyBar.classList.toggle('hidden', activeKey !== 'calc');
+    const isBarVisible = activeKey === 'calc';
+    mobileStickyBar.classList.toggle('hidden', !isBarVisible);
+    document.body.classList.toggle('has-mobile-bar', isBarVisible);
     if (isLogActive) {
       renderLog();
       void pullSharedLog(true);
@@ -1101,10 +1168,15 @@ function initApp(): void {
     URL.revokeObjectURL(url);
   });
 
-  // Gentle snowfall in header
+  // Gentle snowfall in header (delta-time, ResizeObserver, wind-synced, reduced-motion & hidden-tab aware)
   const snowCanvas = document.getElementById('snow-canvas') as HTMLCanvasElement | null;
   const headerEl = document.getElementById('festive-header');
+  const snowCtx = snowCanvas?.getContext('2d') ?? null;
   let snowRaf = 0;
+  let lastSnowTime = 0;
+  let headerW = 0;
+  let headerH = 0;
+  let headerDpr = 1;
   let flakes: SnowFlake[] = [];
 
   function initFlakes(w: number, h: number): void {
@@ -1112,71 +1184,159 @@ function initApp(): void {
     flakes = Array.from({ length: count }, () => ({
       x: Math.random() * w,
       y: Math.random() * h,
-      r: 1.1 + Math.random() * 2.1,
+      r: 1.0 + Math.random() * 2.1,
       vy: 0.28 + Math.random() * 0.52,
-      vx: (Math.random() - 0.5) * 0.32,
+      vx: (Math.random() - 0.5) * 0.3,
       phase: Math.random() * Math.PI * 2,
-      alpha: 0.25 + Math.random() * 0.55,
+      alpha: 0.24 + Math.random() * 0.52,
     }));
   }
 
-  function drawSnowFrame(staticOnly: boolean): void {
-    if (!snowCanvas || !headerEl) return;
-    const ctx = snowCanvas.getContext('2d');
-    if (!ctx) return;
-    const rect = headerEl.getBoundingClientRect();
-    const w = rect.width;
-    const h = rect.height;
-    ctx.clearRect(0, 0, w, h);
+  function applySnowCanvasSize(w: number, h: number, forceInit: boolean): void {
+    if (!snowCanvas || !snowCtx) return;
+    const nextW = Math.max(1, w);
+    const nextH = Math.max(1, h);
+    const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+    const widthChanged = Math.abs(nextW - headerW) > 4;
+    const heightChangedSignificantly = Math.abs(nextH - headerH) > 24;
+    const dprChanged = nextDpr !== headerDpr;
 
-    for (let i = 0; i < flakes.length; i++) {
+    if (!forceInit && !widthChanged && !heightChangedSignificantly && !dprChanged) {
+      return;
+    }
+
+    headerW = nextW;
+    headerH = nextH;
+    headerDpr = nextDpr;
+    snowCanvas.width = Math.max(1, Math.floor(headerW * headerDpr));
+    snowCanvas.height = Math.max(1, Math.floor(headerH * headerDpr));
+    snowCtx.setTransform(headerDpr, 0, 0, headerDpr, 0, 0);
+
+    if (forceInit || widthChanged || heightChangedSignificantly || flakes.length === 0) {
+      initFlakes(headerW, headerH);
+    }
+    drawSnowFrame(true, 0);
+  }
+
+  function drawSnowFrame(staticOnly: boolean, step: number): void {
+    if (!snowCtx || headerW <= 0 || headerH <= 0) return;
+    snowCtx.clearRect(0, 0, headerW, headerH);
+
+    const dark = document.documentElement.classList.contains('dark');
+    const wind = (window as unknown as { __elkaWind?: number }).__elkaWind || 0;
+    const stride = dark ? 2 : 1; // sparser, calmer motes on dark theme
+
+    for (let i = 0; i < flakes.length; i += stride) {
       const f = flakes[i];
       if (!staticOnly) {
-        f.phase += 0.015;
-        f.y += f.vy;
-        f.x += f.vx + Math.sin(f.phase) * 0.22;
-        if (f.y > h + 4) {
+        f.phase += 0.015 * step;
+        f.y += f.vy * (dark ? 0.65 : 1) * step;
+        f.x += (f.vx + wind * 0.65 + Math.sin(f.phase) * 0.22) * step;
+        if (f.y > headerH + 4) {
           f.y = -4;
-          f.x = Math.random() * w;
+          f.x = Math.random() * headerW;
         }
-        if (f.x < -4) f.x = w + 4;
-        if (f.x > w + 4) f.x = -4;
+        if (f.x < -4) f.x = headerW + 4;
+        if (f.x > headerW + 4) f.x = -4;
       }
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(255, 253, 245, ${f.alpha})`;
-      ctx.fill();
+      const alpha = dark ? Math.min(0.42, f.alpha * 0.58) : f.alpha;
+      snowCtx.beginPath();
+      snowCtx.arc(f.x, f.y, dark ? Math.max(0.85, f.r * 0.85) : f.r, 0, Math.PI * 2);
+      snowCtx.fillStyle = dark
+        ? `rgba(241, 239, 234, ${alpha.toFixed(2)})`
+        : `rgba(255, 253, 245, ${alpha.toFixed(2)})`;
+      snowCtx.fill();
     }
   }
 
-  function resizeSnow(): void {
-    if (!snowCanvas || !headerEl) return;
-    const rect = headerEl.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    snowCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
-    snowCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
-    const ctx = snowCanvas.getContext('2d');
-    if (!ctx) return;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    initFlakes(rect.width, rect.height);
-    drawSnowFrame(true);
+  function stopSnowLoop(): void {
+    if (snowRaf) {
+      cancelAnimationFrame(snowRaf);
+      snowRaf = 0;
+    }
+    lastSnowTime = 0;
   }
 
-  function loopSnow(): void {
-    drawSnowFrame(false);
+  function loopSnow(now: number): void {
+    if (document.hidden || prefersReducedMotion.matches) {
+      stopSnowLoop();
+      return;
+    }
+    const dt = lastSnowTime > 0 ? Math.min(0.05, Math.max(0, (now - lastSnowTime) / 1000)) : 1 / 60;
+    lastSnowTime = now;
+    const step = dt * 60;
+    drawSnowFrame(false, step);
     snowRaf = requestAnimationFrame(loopSnow);
   }
 
-  window.addEventListener('resize', resizeSnow);
-  cancelAnimationFrame(snowRaf);
-  resizeSnow();
-  loopSnow();
+  function startSnowLoop(): void {
+    if (!snowCanvas || !snowCtx || document.hidden) return;
+    if (prefersReducedMotion.matches) {
+      stopSnowLoop();
+      drawSnowFrame(true, 0);
+      return;
+    }
+    if (!snowRaf) {
+      lastSnowTime = 0;
+      snowRaf = requestAnimationFrame(loopSnow);
+    }
+  }
+
+  let headerResizeObserver: ResizeObserver | null = null;
+  if (snowCanvas && headerEl && snowCtx) {
+    const initRect = headerEl.getBoundingClientRect();
+    applySnowCanvasSize(initRect.width, initRect.height, true);
+    if (typeof ResizeObserver !== 'undefined') {
+      headerResizeObserver = new ResizeObserver((entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        const rect = entry.contentRect;
+        const box = entry.borderBoxSize?.[0];
+        const w = box ? box.inlineSize : rect.width;
+        const h = box ? box.blockSize : rect.height;
+        applySnowCanvasSize(w, h, false);
+      });
+      headerResizeObserver.observe(headerEl);
+    } else {
+      window.addEventListener('resize', () => {
+        const r = headerEl.getBoundingClientRect();
+        applySnowCanvasSize(r.width, r.height, false);
+      });
+    }
+    // Redraw static snow on theme switch when reduced-motion is active
+    const headerThemeObserver = new MutationObserver(() => {
+      if (prefersReducedMotion.matches) drawSnowFrame(true, 0);
+    });
+    headerThemeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class'],
+    });
+    prefersReducedMotion.addEventListener('change', () => {
+      if (prefersReducedMotion.matches) {
+        stopSnowLoop();
+        drawSnowFrame(true, 0);
+      } else {
+        startSnowLoop();
+      }
+    });
+    window.addEventListener('pagehide', () => stopSnowLoop());
+    window.addEventListener('pageshow', () => startSnowLoop());
+    window.addEventListener('beforeunload', () => {
+      stopSnowLoop();
+      headerResizeObserver?.disconnect();
+      headerThemeObserver.disconnect();
+    });
+    startSnowLoop();
+  }
 
   // Initial render
   renderTripsList();
   syncTripsToNote();
   syncRateInputs();
   setTimeMode(state.timeMode);
+  const isInitBarVisible = state.activeTab === 'calc';
+  mobileStickyBar.classList.toggle('hidden', !isInitBarVisible);
+  document.body.classList.toggle('has-mobile-bar', isInitBarVisible);
 
   const syncUrlInput = getEl<HTMLInputElement>('sync-url-input');
   syncUrlInput.value = state.syncUrl || '';
@@ -1192,13 +1352,28 @@ function initApp(): void {
   updateSyncUI();
   void pullSharedLog(true);
 
-  document.getElementById('brand-tree')?.addEventListener('click', () => {
+  const brandTree = document.getElementById('brand-tree');
+  let treeWobbleTimer: ReturnType<typeof setTimeout> | undefined;
+  brandTree?.addEventListener('click', () => {
     window.dispatchEvent(new CustomEvent('elka:salute'));
+    if (!prefersReducedMotion.matches) {
+      brandTree.classList.remove('tree-wobble');
+      void brandTree.offsetWidth;
+      brandTree.classList.add('tree-wobble');
+      if (treeWobbleTimer) clearTimeout(treeWobbleTimer);
+      treeWobbleTimer = setTimeout(() => {
+        brandTree.classList.remove('tree-wobble');
+        treeWobbleTimer = undefined;
+      }, 650);
+    }
   });
 
   // Auto-sync when returning to the tab/app or every 15s while open
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) {
+    if (document.hidden) {
+      stopSnowLoop();
+    } else {
+      startSnowLoop();
       void pullSharedLog(true);
     }
   });

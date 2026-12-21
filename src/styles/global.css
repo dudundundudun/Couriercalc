@@ -30,8 +30,10 @@
 }
 
 @layer base {
-  html {
-    scroll-behavior: smooth;
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   body {
@@ -111,110 +113,205 @@
   }
 }
 
+@keyframes fadeOutDown {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes treeWobble {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  20% { transform: rotate(-11deg) scale(1.08); }
+  45% { transform: rotate(9deg) scale(1.05); }
+  70% { transform: rotate(-5deg) scale(1.02); }
+  85% { transform: rotate(3deg) scale(1); }
+}
+
 .toast-anim {
   animation: fadeUp 0.2s ease-out;
 }
 
+.toast-anim.toast-leaving {
+  animation: fadeOutDown 0.22s ease-in forwards;
+  pointer-events: none;
+}
+
+.tree-wobble {
+  animation: treeWobble 0.55s ease-in-out;
+}
+
+.theme-icon-swap {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-anim,
+  .toast-anim.toast-leaving,
+  .tree-wobble {
+    animation: none;
+  }
+  .theme-icon-swap {
+    transition: none;
+  }
+}
+
 /* State Kremlin Palace + Troitskaya Tower backdrop (pure CSS + lightweight inline SVG) */
 :root {
-  --p-marble: rgba(232, 226, 214, 0.78);
-  --p-marble-side: rgba(154, 146, 134, 0.42);
-  --p-marble-edge: rgba(206, 198, 184, 0.68);
-  --p-frieze: rgba(232, 226, 214, 0.8);
-  --p-frieze-end: rgba(204, 196, 182, 0.68);
-  --p-parapet: rgba(242, 238, 230, 0.56);
-  --p-parapet-rib: rgba(164, 158, 148, 0.36);
-  --p-roof-edge: rgba(212, 206, 196, 0.72);
-  --p-upper-dark: rgba(152, 128, 86, 0.24);
-  --p-upper-warm: rgba(210, 162, 74, 0.32);
-  --p-upper-bright: rgba(226, 182, 102, 0.28);
-  --p-lower-top: rgba(236, 240, 234, 0.46);
-  --p-lower-mid: rgba(252, 250, 244, 0.74);
-  --p-lower-bot: rgba(226, 234, 228, 0.56);
-  --p-interior-tint: rgba(182, 118, 86, 0.16);
-  --p-mullion: rgba(120, 114, 104, 0.32);
-  --p-mullion-strong: rgba(110, 104, 96, 0.42);
-  --p-slab: rgba(224, 218, 208, 0.64);
+  --p-marble-top: rgba(240, 236, 228, 0.78);
+  --p-marble: rgba(232, 226, 214, 0.82);
+  --p-marble-uplight: rgba(248, 244, 234, 0.88);
+  --p-marble-side: rgba(154, 146, 134, 0.44);
+  --p-marble-side-warm: rgba(168, 152, 128, 0.46);
+  --p-marble-edge: rgba(206, 198, 184, 0.72);
+  --p-pylon-bevel: rgba(255, 255, 250, 0.55);
+  --p-frieze: rgba(234, 228, 216, 0.84);
+  --p-frieze-end: rgba(204, 196, 182, 0.70);
+  --p-frieze-seam: rgba(138, 130, 118, 0.22);
+  --p-parapet: rgba(240, 242, 240, 0.62);
+  --p-parapet-rib: rgba(158, 156, 150, 0.38);
+  --p-roof-edge: rgba(212, 208, 198, 0.78);
+  --p-upper-dark: rgba(146, 118, 66, 0.24);
+  --p-upper-warm: rgba(206, 156, 62, 0.34);
+  --p-upper-bright: rgba(226, 180, 88, 0.30);
+  --p-glass-teal: rgba(94, 152, 156, 0.14);
+  --p-coffer-line: rgba(176, 132, 52, 0.22);
+  --p-lower-top: rgba(236, 242, 238, 0.50);
+  --p-lower-mid: rgba(252, 252, 248, 0.78);
+  --p-lower-bot: rgba(222, 232, 228, 0.56);
+  --p-interior-tint: rgba(182, 92, 68, 0.18);
+  /* Warm golden-anodized aluminum mullions (authentic to State Kremlin Palace) */
+  --p-mullion: rgba(168, 128, 54, 0.44);
+  --p-mullion-strong: rgba(146, 106, 38, 0.56);
+  --p-slab: rgba(224, 218, 208, 0.70);
   --p-seam: rgba(144, 136, 126, 0.28);
-  --p-lobby-top: rgba(255, 253, 246, 0.88);
-  --p-lobby-bot: rgba(232, 240, 236, 0.72);
-  --p-door-frame: rgba(98, 116, 108, 0.34);
-  --p-soffit-bright: rgba(255, 253, 248, 0.92);
-  --p-soffit-mid: rgba(244, 239, 230, 0.84);
-  --p-soffit-dim: rgba(218, 212, 200, 0.72);
-  --p-canopy-edge: rgba(212, 204, 190, 0.88);
-  --p-canopy-grid: rgba(146, 140, 130, 0.28);
-  --p-plaza-reflection: rgba(255, 248, 224, 0.36);
-  --p-flagpole: rgba(118, 112, 102, 0.58);
-  --p-gold: rgba(196, 140, 32, 0.86);
-  --p-gold-deep: rgba(148, 98, 18, 0.72);
+  --p-lobby-top: rgba(255, 254, 250, 0.90);
+  --p-lobby-mid: rgba(238, 246, 246, 0.80);
+  --p-lobby-bot: rgba(220, 234, 234, 0.72);
+  --p-door-frame: rgba(116, 112, 92, 0.44);
+  --p-soffit-bright: rgba(255, 254, 250, 0.94);
+  --p-soffit-mid: rgba(244, 240, 232, 0.86);
+  --p-soffit-dim: rgba(218, 212, 200, 0.74);
+  --p-soffit-led: rgba(255, 253, 240, 0.75);
+  --p-canopy-edge: rgba(214, 208, 196, 0.92);
+  --p-canopy-grid: rgba(146, 138, 124, 0.28);
+  --p-plaza-reflection: rgba(255, 248, 224, 0.34);
+  --p-plaza-cool: rgba(228, 242, 244, 0.28);
+  --p-flagpole: rgba(132, 138, 144, 0.62);
+  --p-flagpole-spec: rgba(242, 246, 248, 0.86);
+  --p-gold: rgba(196, 140, 32, 0.90);
+  --p-gold-deep: rgba(146, 94, 16, 0.76);
   --p-emblem-glow: rgba(216, 166, 62, 0.22);
+  --p-eagle-shadow: rgba(92, 76, 48, 0.22);
 
-  --t-brick: rgba(178, 104, 58, 0.34);
-  --t-brick-bright: rgba(178, 78, 62, 0.36);
-  --t-brick-deep: rgba(142, 72, 42, 0.4);
-  --t-white-trim: rgba(238, 233, 224, 0.76);
-  --t-white-band: rgba(226, 220, 210, 0.64);
-  --t-cutout: rgba(250, 248, 243, 0.68);
-  --t-roof: rgba(38, 118, 88, 0.48);
-  --t-roof-mid: rgba(52, 138, 104, 0.4);
-  --t-roof-shade: rgba(24, 82, 62, 0.52);
-  --t-roof-rib: rgba(212, 236, 224, 0.32);
-  --t-ruby: rgba(214, 48, 42, 0.86);
-  --t-pine: rgba(31, 92, 69, 0.22);
-  --plaza-bg: linear-gradient(to top, rgba(164, 158, 146, 0.22), rgba(164, 158, 146, 0.04));
-  --plaza-border: rgba(164, 158, 146, 0.22);
+  /* Balanced Troitskaya brick vs Palace marble in light theme */
+  --t-brick-top: rgba(188, 114, 54, 0.50);
+  --t-brick: rgba(182, 108, 48, 0.56);
+  --t-brick-uplight: rgba(196, 122, 56, 0.60);
+  --t-brick-bright: rgba(176, 68, 52, 0.60);
+  --t-brick-deep: rgba(128, 64, 34, 0.62);
+  --t-brick-wall: rgba(154, 76, 42, 0.56);
+  --t-white-trim: rgba(248, 245, 238, 0.88);
+  --t-white-band: rgba(234, 228, 218, 0.82);
+  --t-white-shade: rgba(182, 178, 170, 0.52);
+  --t-cutout: rgba(250, 248, 243, 0.78);
+  --t-window-warm: rgba(214, 176, 108, 0.52);
+  --t-door-dark: rgba(68, 48, 38, 0.56);
+  --t-roof: rgba(34, 134, 108, 0.62);
+  --t-roof-lit: rgba(58, 164, 136, 0.56);
+  --t-roof-mid: rgba(44, 146, 118, 0.58);
+  --t-roof-shade: rgba(20, 88, 72, 0.66);
+  --t-roof-rib: rgba(220, 244, 236, 0.42);
+  --t-ruby: rgba(214, 42, 38, 0.90);
+  --t-ruby-lit: rgba(242, 74, 58, 0.92);
+  --t-ruby-deep: rgba(156, 22, 22, 0.92);
+  --t-ruby-core: rgba(255, 218, 168, 0.88);
+  --t-amber-lamp: rgba(238, 172, 64, 0.24);
+  --t-lamp-core: rgba(255, 236, 176, 0.88);
+  --snow-cap-color: rgba(255, 255, 255, 0.94);
+  --snow-cap-shade: rgba(216, 228, 232, 0.72);
+  --plaza-bg: linear-gradient(to top, rgba(160, 156, 148, 0.26), rgba(160, 156, 148, 0.05));
+  --plaza-border: rgba(152, 148, 140, 0.26);
+  --plaza-joint: rgba(132, 128, 120, 0.14);
   --k-gold: rgba(184, 129, 45, 0.52);
 }
 
 .dark {
-  --p-marble: rgba(218, 214, 206, 0.4);
-  --p-marble-side: rgba(96, 104, 100, 0.36);
-  --p-marble-edge: rgba(184, 184, 178, 0.34);
-  --p-frieze: rgba(224, 220, 212, 0.44);
-  --p-frieze-end: rgba(176, 174, 168, 0.34);
-  --p-parapet: rgba(226, 232, 228, 0.22);
-  --p-parapet-rib: rgba(240, 244, 240, 0.26);
-  --p-roof-edge: rgba(232, 232, 226, 0.42);
-  --p-upper-dark: rgba(24, 26, 22, 0.64);
-  --p-upper-warm: rgba(214, 158, 66, 0.34);
-  --p-upper-bright: rgba(232, 184, 96, 0.28);
-  --p-lower-top: rgba(214, 232, 224, 0.22);
-  --p-lower-mid: rgba(238, 248, 244, 0.34);
-  --p-lower-bot: rgba(186, 210, 202, 0.22);
-  --p-interior-tint: rgba(212, 114, 82, 0.2);
-  --p-mullion: rgba(232, 226, 214, 0.18);
-  --p-mullion-strong: rgba(236, 232, 224, 0.26);
-  --p-slab: rgba(210, 208, 202, 0.28);
-  --p-seam: rgba(20, 26, 22, 0.22);
-  --p-lobby-top: rgba(246, 254, 252, 0.56);
-  --p-lobby-bot: rgba(182, 216, 212, 0.28);
-  --p-door-frame: rgba(34, 52, 48, 0.44);
-  --p-soffit-bright: rgba(246, 248, 242, 0.62);
-  --p-soffit-mid: rgba(226, 224, 218, 0.46);
-  --p-soffit-dim: rgba(176, 174, 168, 0.32);
-  --p-canopy-edge: rgba(204, 200, 192, 0.52);
-  --p-canopy-grid: rgba(42, 54, 50, 0.28);
-  --p-plaza-reflection: rgba(214, 236, 228, 0.1);
-  --p-flagpole: rgba(224, 228, 224, 0.42);
-  --p-gold: rgba(246, 202, 96, 0.94);
-  --p-gold-deep: rgba(186, 128, 32, 0.8);
-  --p-emblem-glow: rgba(246, 202, 96, 0.28);
+  --p-marble-top: rgba(188, 194, 200, 0.44);
+  --p-marble: rgba(218, 218, 214, 0.50);
+  --p-marble-uplight: rgba(238, 236, 228, 0.56);
+  --p-marble-side: rgba(88, 96, 102, 0.42);
+  --p-marble-side-warm: rgba(124, 112, 92, 0.40);
+  --p-marble-edge: rgba(188, 190, 192, 0.42);
+  --p-pylon-bevel: rgba(242, 246, 248, 0.36);
+  --p-frieze: rgba(224, 222, 216, 0.50);
+  --p-frieze-end: rgba(176, 178, 182, 0.40);
+  --p-frieze-seam: rgba(42, 52, 62, 0.26);
+  --p-parapet: rgba(216, 228, 234, 0.24);
+  --p-parapet-rib: rgba(236, 244, 246, 0.28);
+  --p-roof-edge: rgba(232, 238, 240, 0.48);
+  --p-upper-dark: rgba(24, 22, 18, 0.68);
+  --p-upper-warm: rgba(214, 156, 56, 0.38);
+  --p-upper-bright: rgba(238, 188, 86, 0.36);
+  --p-glass-teal: rgba(58, 146, 158, 0.22);
+  --p-coffer-line: rgba(238, 192, 98, 0.26);
+  --p-lower-top: rgba(214, 234, 232, 0.26);
+  --p-lower-mid: rgba(240, 250, 248, 0.42);
+  --p-lower-bot: rgba(174, 206, 204, 0.24);
+  --p-interior-tint: rgba(212, 102, 74, 0.24);
+  --p-mullion: rgba(220, 176, 86, 0.34);
+  --p-mullion-strong: rgba(238, 198, 114, 0.46);
+  --p-slab: rgba(210, 210, 206, 0.34);
+  --p-seam: rgba(18, 24, 30, 0.26);
+  --p-lobby-top: rgba(244, 254, 255, 0.62);
+  --p-lobby-mid: rgba(202, 234, 238, 0.44);
+  --p-lobby-bot: rgba(164, 208, 212, 0.30);
+  --p-door-frame: rgba(144, 168, 172, 0.38);
+  --p-soffit-bright: rgba(246, 250, 246, 0.68);
+  --p-soffit-mid: rgba(226, 226, 222, 0.50);
+  --p-soffit-dim: rgba(176, 178, 180, 0.34);
+  --p-soffit-led: rgba(255, 252, 234, 0.85);
+  --p-canopy-edge: rgba(208, 206, 200, 0.58);
+  --p-canopy-grid: rgba(36, 48, 52, 0.30);
+  --p-plaza-reflection: rgba(220, 238, 242, 0.16);
+  --p-plaza-cool: rgba(186, 228, 236, 0.14);
+  --p-flagpole: rgba(208, 216, 222, 0.46);
+  --p-flagpole-spec: rgba(250, 252, 255, 0.82);
+  --p-gold: rgba(248, 204, 96, 0.96);
+  --p-gold-deep: rgba(188, 128, 30, 0.84);
+  --p-emblem-glow: rgba(248, 202, 92, 0.30);
+  --p-eagle-shadow: rgba(12, 14, 18, 0.42);
 
-  --t-brick: rgba(196, 118, 66, 0.42);
-  --t-brick-bright: rgba(196, 92, 72, 0.46);
-  --t-brick-deep: rgba(142, 72, 42, 0.48);
-  --t-white-trim: rgba(240, 236, 228, 0.46);
-  --t-white-band: rgba(228, 222, 212, 0.38);
-  --t-cutout: rgba(14, 20, 17, 0.72);
-  --t-roof: rgba(58, 158, 120, 0.48);
-  --t-roof-mid: rgba(78, 182, 142, 0.42);
-  --t-roof-shade: rgba(34, 102, 78, 0.54);
-  --t-roof-rib: rgba(220, 246, 234, 0.24);
-  --t-ruby: rgba(248, 72, 62, 0.92);
-  --t-pine: rgba(70, 160, 124, 0.24);
-  --plaza-bg: linear-gradient(to top, rgba(16, 24, 20, 0.88), rgba(40, 56, 48, 0.14));
-  --plaza-border: rgba(224, 174, 91, 0.14);
+  --t-brick-top: rgba(196, 122, 56, 0.44);
+  --t-brick: rgba(204, 124, 54, 0.54);
+  --t-brick-uplight: rgba(226, 142, 62, 0.60);
+  --t-brick-bright: rgba(198, 76, 56, 0.58);
+  --t-brick-deep: rgba(130, 62, 32, 0.58);
+  --t-brick-wall: rgba(154, 72, 38, 0.52);
+  --t-white-trim: rgba(242, 238, 232, 0.60);
+  --t-white-band: rgba(230, 226, 218, 0.52);
+  --t-white-shade: rgba(128, 134, 140, 0.44);
+  --t-cutout: rgba(10, 14, 20, 0.78);
+  --t-window-warm: rgba(244, 188, 88, 0.58);
+  --t-door-dark: rgba(14, 16, 22, 0.72);
+  --t-roof: rgba(54, 168, 140, 0.58);
+  --t-roof-lit: rgba(88, 202, 174, 0.54);
+  --t-roof-mid: rgba(64, 180, 152, 0.52);
+  --t-roof-shade: rgba(28, 98, 84, 0.64);
+  --t-roof-rib: rgba(220, 250, 240, 0.34);
+  --t-ruby: rgba(244, 48, 42, 0.94);
+  --t-ruby-lit: rgba(255, 98, 76, 0.96);
+  --t-ruby-deep: rgba(168, 20, 24, 0.94);
+  --t-ruby-core: rgba(255, 226, 178, 0.95);
+  --t-amber-lamp: rgba(252, 184, 62, 0.62);
+  --t-lamp-core: rgba(255, 240, 184, 0.96);
+  --plaza-bg: linear-gradient(to top, rgba(12, 18, 22, 0.90), rgba(32, 46, 48, 0.16));
+  --plaza-border: rgba(224, 174, 91, 0.16);
+  --plaza-joint: rgba(212, 226, 228, 0.08);
   --k-gold: rgba(232, 188, 107, 0.62);
 }
 
@@ -227,6 +324,45 @@
   user-select: none;
 }
 
+/* Smooth crossfading winter-day <-> midnight-indigo-emerald sky */
+.kremlin-sky-grad {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.kremlin-sky-grad::before,
+.kremlin-sky-grad::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.55s ease;
+}
+
+.kremlin-sky-grad::before {
+  opacity: 1;
+  background:
+    radial-gradient(ellipse 60% 34% at 86% 90%, rgba(214, 170, 118, 0.09), transparent 65%),
+    linear-gradient(to bottom, #ECF1F2 0%, #F4F5F2 36%, #FAF8F3 72%, #F6F1E6 100%);
+}
+
+.kremlin-sky-grad::after {
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 62% 40% at 14% 92%, rgba(224, 174, 91, 0.09), transparent 65%),
+    radial-gradient(ellipse 52% 36% at 88% 92%, rgba(218, 118, 50, 0.10), transparent 65%),
+    linear-gradient(to bottom, #090E1B 0%, #0D1422 40%, #101A1F 72%, #141E1A 100%);
+}
+
+.dark .kremlin-sky-grad::before {
+  opacity: 0;
+}
+
+.dark .kremlin-sky-grad::after {
+  opacity: 1;
+}
+
 .kremlin-fireworks {
   position: absolute;
   inset: 0;
@@ -236,7 +372,7 @@
   pointer-events: none;
 }
 
-/* State Kremlin Palace — taller, bolder left-margin architectural silhouette */
+/* State Kremlin Palace — bold left-margin architectural silhouette */
 .palace-wrap {
   position: absolute;
   left: -4px;
@@ -250,27 +386,32 @@
   display: block;
   width: 100%;
   height: auto;
+  overflow: visible;
 }
 
-.palace-svg .p-marble { fill: var(--p-marble); }
-.palace-svg .p-marble-side { fill: var(--p-marble-side); }
 .palace-svg .p-marble-edge { fill: var(--p-marble-edge); }
+.palace-svg .p-pylon-bevel { stroke: var(--p-pylon-bevel); }
 .palace-svg .p-parapet { fill: var(--p-parapet); }
 .palace-svg .p-parapet-rib { stroke: var(--p-parapet-rib); }
 .palace-svg .p-roof-edge { stroke: var(--p-roof-edge); }
+.palace-svg .p-frieze-seam { stroke: var(--p-frieze-seam); }
+.palace-svg .p-glass-teal { fill: var(--p-glass-teal); }
+.palace-svg .p-coffer-line { stroke: var(--p-coffer-line); }
 .palace-svg .p-interior-tint { fill: var(--p-interior-tint); }
 .palace-svg .p-mullion { stroke: var(--p-mullion); }
 .palace-svg .p-mullion-strong { stroke: var(--p-mullion-strong); }
 .palace-svg .p-slab { stroke: var(--p-slab); }
 .palace-svg .p-seam { stroke: var(--p-seam); }
 .palace-svg .p-door-frame { stroke: var(--p-door-frame); }
+.palace-svg .p-soffit-leds { fill: var(--p-soffit-led); }
 .palace-svg .p-canopy-edge { fill: var(--p-canopy-edge); }
 .palace-svg .p-canopy-grid { stroke: var(--p-canopy-grid); }
-.palace-svg .p-plaza-reflection { fill: var(--p-plaza-reflection); }
-.palace-svg .p-flagpole { stroke: var(--p-flagpole); }
+.palace-svg .p-flagpole-tip { stroke: var(--p-flagpole-spec); }
 .palace-svg .p-gold { fill: var(--p-gold); }
 .palace-svg .p-gold-deep { fill: var(--p-gold-deep); }
 .palace-svg .p-emblem-glow { fill: var(--p-emblem-glow); }
+.palace-svg .p-eagle-shadow { fill: var(--p-eagle-shadow); }
+.palace-svg .p-eagle-sheen { opacity: 0; }
 
 /* Troitskaya Tower — anchored to right margin */
 .troitskaya-wrap {
@@ -280,37 +421,88 @@
   width: clamp(140px, 15.5vw, 248px);
   z-index: 1;
   display: none;
+  transition: bottom 0.28s ease;
 }
 
 .troitskaya-svg {
   display: block;
   width: 100%;
   height: auto;
+  overflow: visible;
 }
 
-.troitskaya-svg .t-brick { fill: var(--t-brick); }
 .troitskaya-svg .t-brick-bright { fill: var(--t-brick-bright); }
 .troitskaya-svg .t-brick-deep { fill: var(--t-brick-deep); }
+.troitskaya-svg .t-brick-wall { fill: var(--t-brick-wall); }
 .troitskaya-svg .t-white-trim { fill: var(--t-white-trim); }
 .troitskaya-svg .t-white-band { fill: var(--t-white-band); }
+.troitskaya-svg .t-white-shade { fill: var(--t-white-shade); }
 .troitskaya-svg .t-white-stroke { stroke: var(--t-white-trim); }
 .troitskaya-svg .t-cutout { fill: var(--t-cutout); }
+.troitskaya-svg .t-window-warm { fill: var(--t-window-warm); }
+.troitskaya-svg .t-door-dark { fill: var(--t-door-dark); }
 .troitskaya-svg .t-roof { fill: var(--t-roof); }
+.troitskaya-svg .t-roof-lit { fill: var(--t-roof-lit); }
 .troitskaya-svg .t-roof-mid { fill: var(--t-roof-mid); }
 .troitskaya-svg .t-roof-shade { fill: var(--t-roof-shade); }
 .troitskaya-svg .t-roof-rib { stroke: var(--t-roof-rib); }
 .troitskaya-svg .t-ruby { fill: var(--t-ruby); }
+.troitskaya-svg .t-ruby-lit { fill: var(--t-ruby-lit); }
+.troitskaya-svg .t-ruby-deep { fill: var(--t-ruby-deep); }
+.troitskaya-svg .t-ruby-core { fill: var(--t-ruby-core); }
 .troitskaya-svg .t-gold { fill: var(--p-gold); }
-.troitskaya-svg .t-pine { fill: var(--t-pine); }
+.troitskaya-svg line.t-gold { stroke: var(--p-gold); }
+.troitskaya-svg .t-lamp-core { fill: var(--t-lamp-core); }
 .troitskaya-svg .t-ruby-glow {
-  fill: var(--t-ruby);
-  opacity: 0.24;
+  opacity: 0.72;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.troitskaya-svg .t-star-group {
   transform-box: fill-box;
   transform-origin: center;
 }
 .troitskaya-svg .t-lamp-glow {
-  fill: var(--p-gold);
-  opacity: 0.28;
+  opacity: 0.75;
+}
+.troitskaya-svg .t-right-lamp {
+  opacity: 0.65;
+}
+
+/* Snow caps on Palace & Tower ledges (light theme only, scaled by --snow-cap-progress) */
+.snow-caps {
+  opacity: var(--snow-cap-progress, 0.45);
+  transition: opacity 0.55s ease;
+}
+.snow-cap-fill { fill: var(--snow-cap-color); }
+.snow-cap-shade { fill: var(--snow-cap-shade); }
+.dark .snow-caps {
+  opacity: 0;
+}
+
+/* Transparent interactive button positioned squarely over the ruby star */
+.ruby-star-hit {
+  position: absolute;
+  left: 56.06%;
+  top: 4.64%;
+  width: 22%;
+  aspect-ratio: 1;
+  min-width: 36px;
+  min-height: 36px;
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 2;
+  touch-action: manipulation;
+}
+
+.ruby-star-hit:focus-visible {
+  outline: 2px solid var(--t-ruby-lit);
+  outline-offset: 2px;
 }
 
 /* Show full Palace + Troitskaya Tower composition on desktop side margins */
@@ -321,18 +513,33 @@
   }
 }
 
-/* Subtle hint of Troitskaya spire & Palace roofline peeking on phones */
-@media (max-width: 639px) {
+/* Subtle tasteful hint of Troitskaya Tower peeking on tablets & narrow laptops */
+@media (min-width: 640px) and (max-width: 1119px) {
   .troitskaya-wrap {
     display: block;
-    right: -30px;
-    bottom: 62px;
-    width: 120px;
-    opacity: 0.52;
+    right: -24px;
+    bottom: 22px;
+    width: clamp(110px, 13vw, 152px);
+    opacity: 0.30;
   }
 }
 
-/* Quiet stone plaza ground line along the bottom */
+/* Mobile framing: rest on plaza by default; lift ONLY when sticky bar is visible */
+@media (max-width: 639px) {
+  .troitskaya-wrap {
+    display: block;
+    right: -26px;
+    bottom: 22px;
+    width: 126px;
+    opacity: 0.56;
+  }
+
+  body.has-mobile-bar .troitskaya-wrap {
+    bottom: calc(68px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Quiet horizontal granite plaza ground line with subtle flagstone joints */
 .plaza-floor {
   position: absolute;
   left: 0;
@@ -340,8 +547,24 @@
   bottom: 0;
   height: 26px;
   z-index: 2;
-  background: var(--plaza-bg);
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 47px,
+      var(--plaza-joint) 47px,
+      var(--plaza-joint) 48px
+    ),
+    repeating-linear-gradient(
+      180deg,
+      transparent 0,
+      transparent 12px,
+      var(--plaza-joint) 12px,
+      var(--plaza-joint) 13px
+    ),
+    var(--plaza-bg);
   border-top: 1px solid var(--plaza-border);
+  transition: opacity 0.45s ease;
 }
 
 /* Accumulating snowdrift canvas (light theme only) */
@@ -355,10 +578,32 @@
   z-index: 3;
   pointer-events: none;
   opacity: 1;
-  transition: opacity 0.35s ease;
+  transition: opacity 0.55s ease, bottom 0.28s ease;
+}
+
+@media (max-width: 639px) {
+  body.has-mobile-bar .snow-drifts-canvas {
+    bottom: calc(64px + env(safe-area-inset-bottom));
+  }
 }
 
 .dark .snow-drifts-canvas {
+  opacity: 0;
+}
+
+/* Subtle foreground bokeh snow & crest sparkles (light theme only) */
+.snow-fg-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.55s ease;
+}
+
+.dark .snow-fg-canvas {
   opacity: 0;
 }
 
@@ -366,9 +611,56 @@
   .troitskaya-svg .t-ruby-glow {
     animation: starHalo 3.6s ease-in-out infinite;
   }
+
+  .troitskaya-svg .t-star-group.is-bursting {
+    animation: starBurst 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .troitskaya-svg .t-lamp-glow {
+    animation: lampBreath 4.8s ease-in-out infinite;
+  }
+
+  .palace-svg .p-eagle-sheen {
+    animation: eagleSheen 12s ease-in-out infinite;
+  }
+
+  .palace-svg .p-soffit-glow {
+    animation: soffitBreath 6.5s ease-in-out infinite;
+  }
+
+  .palace-svg .p-window-breathe {
+    animation: windowBreath 8.5s ease-in-out infinite;
+  }
 }
 
 @keyframes starHalo {
-  0%, 100% { opacity: 0.16; transform: scale(0.92); }
-  50% { opacity: 0.38; transform: scale(1.22); }
+  0%, 100% { opacity: 0.42; transform: scale(0.92); }
+  50% { opacity: 0.88; transform: scale(1.18); }
+}
+
+@keyframes starBurst {
+  0% { transform: scale(1); filter: brightness(1); }
+  28% { transform: scale(1.36); filter: brightness(1.45); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+
+@keyframes lampBreath {
+  0%, 100% { opacity: 0.56; }
+  50% { opacity: 0.92; }
+}
+
+@keyframes eagleSheen {
+  0%, 82% { opacity: 0; transform: translateX(-34px) skewX(-22deg); }
+  88% { opacity: 0.82; }
+  94%, 100% { opacity: 0; transform: translateX(48px) skewX(-22deg); }
+}
+
+@keyframes soffitBreath {
+  0%, 100% { opacity: 0.94; }
+  50% { opacity: 1; }
+}
+
+@keyframes windowBreath {
+  0%, 100% { opacity: 0.92; }
+  50% { opacity: 1; }
 }

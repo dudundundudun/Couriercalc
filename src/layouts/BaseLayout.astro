@@ -19,7 +19,7 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content={description} />
     <meta name="robots" content="noindex, nofollow" />
-    <meta name="theme-color" content="#1F5C45" />
+    <meta id="meta-theme-color" name="theme-color" content="#1F5C45" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
     <script is:inline>
@@ -28,6 +28,8 @@ const {
         var saved = raw ? JSON.parse(raw) : null;
         if (saved === 'dark') {
           document.documentElement.classList.add('dark');
+          var metaTheme = document.getElementById('meta-theme-color');
+          if (metaTheme) metaTheme.setAttribute('content', '#0D1518');
         }
       } catch (e) {}
     </script>
